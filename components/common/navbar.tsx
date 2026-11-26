@@ -8,6 +8,17 @@ import { Menu, Siren, UserPlus } from "lucide-react"
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { useSession, signOut } from "@/lib/auth-client"
+
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "../ui/popover"
 
 const NAV_LINKS = [
   { href: "/contact", label: "Contact" },
@@ -22,6 +33,10 @@ export default function NavbarPage() {
   const closeMobileMenu = () => {
     mobileMenuRef.current?.hidePopover()
   }
+
+  const { data: session, error } = useSession()
+  const user = session?.user
+  console.log("User session data:", user)
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-sm">
@@ -83,27 +98,66 @@ export default function NavbarPage() {
         </nav>
 
         {/* Desktop Auth Actions */}
-        <div className="hidden items-center gap-3 md:flex">
-          <Link
-            href="/sign-in"
-            className={cn(
-              buttonVariants({ variant: "ghost" }),
-              "text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-[#005c8a]"
-            )}
-          >
-            Login
-          </Link>
-          <Link
-            href="/sign-up"
-            className={cn(
-              buttonVariants({ variant: "default" }),
-              "h-9 gap-1.5 rounded-lg bg-[#005c8a] px-4 text-sm font-medium text-white hover:bg-[#004a70]"
-            )}
-          >
-            <UserPlus className="size-4" aria-hidden="true" />
-            <span>Register</span>
-          </Link>
-        </div>
+        {user ? (
+          <>
+            <Popover>
+              <PopoverTrigger className="cursor-pointer rounded-full outline-none">
+                <Avatar className="cursor-pointer rounded-full ring-2 ring-[#005c8a]/15 transition-transform hover:scale-105">
+                  <AvatarImage src={user?.image || ""} />
+                  <AvatarFallback className="rounded-full bg-[#edf1ff] text-xs font-semibold text-[#005c8a]">
+                    {user?.name?.[0]?.toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+              </PopoverTrigger>
+
+              <PopoverContent className="w-60 rounded-xl border border-slate-200/80 bg-white p-3.5 text-slate-900 shadow-lg shadow-slate-900/10 ring-0">
+                <PopoverHeader>
+                  <PopoverTitle className="text-sm font-semibold text-slate-900">
+                    {user?.name}
+                  </PopoverTitle>
+                  <PopoverDescription className="truncate text-xs text-slate-500">
+                    {user?.email}
+                  </PopoverDescription>
+                </PopoverHeader>
+
+                <div className="mt-3 border-t border-slate-100 pt-2.5">
+                  <Button
+                    onClick={() => signOut()}
+                    variant="destructive"
+                    size="sm"
+                    className="w-full cursor-pointer rounded-lg bg-red-50 font-medium text-red-600 hover:bg-red-100 hover:text-red-700"
+                  >
+                    Sign Out
+                  </Button>
+                </div>
+              </PopoverContent>
+            </Popover>
+          </>
+        ) : (
+          <>
+            <div className="hidden items-center gap-3 md:flex">
+              <Link
+                href="/sign-in"
+                className={cn(
+                  buttonVariants({ variant: "ghost" }),
+                  "text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-[#005c8a]"
+                )}
+              >
+                Login
+              </Link>
+              <Link
+                href="/sign-up"
+                className={cn(
+                  buttonVariants({ variant: "default" }),
+                  "h-9 gap-1.5 rounded-lg bg-[#005c8a] px-4 text-sm font-medium text-white hover:bg-[#004a70]"
+                )}
+              >
+                <UserPlus className="size-4" aria-hidden="true" />
+                <span>Register</span>
+              </Link>
+            </div>
+          </>
+        )}
 
         {/* Mobile Menu Trigger & Popover */}
         <div className="md:hidden">
