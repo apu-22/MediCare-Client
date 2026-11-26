@@ -43,7 +43,7 @@ export default function SignInPage() {
       const { data, error } = await signIn.email({
         email,
         password,
-        callbackURL: "/dashboard",
+        callbackURL: "/",
       })
 
       if (error) {
