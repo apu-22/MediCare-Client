@@ -1,0 +1,193 @@
+"use client"
+
+import { useRef } from "react"
+import Image from "next/image"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { Menu, Siren, UserPlus } from "lucide-react"
+
+import { Button, buttonVariants } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+
+const NAV_LINKS = [
+  { href: "/contact", label: "Contact" },
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/book-appointment", label: "Book Appointment" },
+]
+
+export default function NavbarPage() {
+  const pathname = usePathname()
+  const mobileMenuRef = useRef<HTMLDivElement>(null)
+
+  const closeMobileMenu = () => {
+    mobileMenuRef.current?.hidePopover()
+  }
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        {/* Brand & 24/7 Hotline */}
+        <div className="flex items-center gap-4 lg:gap-6">
+          <Link href="/" className="flex items-center gap-2.5">
+            <Image
+              src="/images/logo.jpg"
+              alt="MediCare Medical Services logo"
+              width={44}
+              height={44}
+              className="size-11 rounded-full bg-white object-cover ring-1 ring-slate-200/80"
+            />
+            <span className="flex flex-col leading-none">
+              <span className="text-lg font-bold tracking-tight text-[#005c8a]">
+                MediCare
+              </span>
+              <span className="mt-0.5 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
+                Chamber Suite
+              </span>
+            </span>
+          </Link>
+
+          <a
+            href="tel:1-800-633-4227"
+            className="hidden items-center gap-1.5 rounded-full bg-[#edf1ff] px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-[#e2e8ff] lg:inline-flex"
+          >
+            <Siren className="size-3.5 text-red-600" aria-hidden="true" />
+            <span>
+              24/7 Hotline:{" "}
+              <strong className="font-semibold text-red-600">
+                1-800-MEDICARE
+              </strong>
+            </span>
+          </a>
+        </div>
+
+        {/* Desktop Navigation */}
+        <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
+          {NAV_LINKS.map(({ href, label }) => {
+            const isActive = pathname === href
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "text-sm font-medium whitespace-nowrap transition-colors hover:text-[#005c8a]",
+                  isActive
+                    ? "font-semibold text-[#005c8a] underline decoration-2 underline-offset-8"
+                    : "text-slate-700"
+                )}
+              >
+                {label}
+              </Link>
+            )
+          })}
+        </nav>
+
+        {/* Desktop Auth Actions */}
+        <div className="hidden items-center gap-3 md:flex">
+          <Link
+            href="/login"
+            className={cn(
+              buttonVariants({ variant: "ghost" }),
+              "text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-[#005c8a]"
+            )}
+          >
+            Login
+          </Link>
+          <Link
+            href="/register"
+            className={cn(
+              buttonVariants({ variant: "default" }),
+              "h-9 gap-1.5 rounded-lg bg-[#005c8a] px-4 text-sm font-medium text-white hover:bg-[#004a70]"
+            )}
+          >
+            <UserPlus className="size-4" aria-hidden="true" />
+            <span>Register</span>
+          </Link>
+        </div>
+
+        {/* Mobile Menu Trigger & Popover */}
+        <div className="md:hidden">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            popoverTarget="mobile-nav-menu"
+            popoverTargetAction="toggle"
+            aria-controls="mobile-nav-menu"
+            aria-label="Open navigation menu"
+          >
+            <Menu className="size-5 text-slate-700" aria-hidden="true" />
+          </Button>
+
+          <div
+            ref={mobileMenuRef}
+            id="mobile-nav-menu"
+            popover="auto"
+            className="fixed inset-x-4 top-18 m-0 w-auto rounded-xl border border-slate-200 bg-white p-4 shadow-lg backdrop:bg-slate-900/20"
+          >
+            <nav aria-label="Mobile" className="flex flex-col gap-1">
+              {NAV_LINKS.map(({ href, label }) => {
+                const isActive = pathname === href
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={closeMobileMenu}
+                    aria-current={isActive ? "page" : undefined}
+                    className={cn(
+                      "rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-slate-100 hover:text-[#005c8a]",
+                      isActive
+                        ? "bg-slate-100 font-semibold text-[#005c8a]"
+                        : "text-slate-700"
+                    )}
+                  >
+                    {label}
+                  </Link>
+                )
+              })}
+            </nav>
+
+            <div className="mt-3 border-t border-slate-200 pt-3">
+              <a
+                href="tel:1-800-633-4227"
+                className="mb-3 flex items-center justify-center gap-1.5 rounded-full bg-[#edf1ff] px-3 py-1.5 text-xs font-medium text-slate-700"
+              >
+                <Siren className="size-3.5 text-red-600" aria-hidden="true" />
+                <span>
+                  24/7 Hotline:{" "}
+                  <strong className="font-semibold text-red-600">
+                    1-800-MEDICARE
+                  </strong>
+                </span>
+              </a>
+
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/login"
+                  onClick={closeMobileMenu}
+                  className={cn(
+                    buttonVariants({ variant: "outline" }),
+                    "flex-1 text-sm font-medium"
+                  )}
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={closeMobileMenu}
+                  className={cn(
+                    buttonVariants({ variant: "default" }),
+                    "flex-1 gap-1.5 bg-[#005c8a] text-sm font-medium text-white hover:bg-[#004a70]"
+                  )}
+                >
+                  <UserPlus className="size-4" aria-hidden="true" />
+                  <span>Register</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+  )
+}
