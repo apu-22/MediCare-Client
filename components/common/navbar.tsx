@@ -34,7 +34,7 @@ export default function NavbarPage() {
     mobileMenuRef.current?.hidePopover()
   }
 
-  const { data: session, error } = useSession()
+  const { data: session } = useSession()
   const user = session?.user
   console.log("User session data:", user)
 
