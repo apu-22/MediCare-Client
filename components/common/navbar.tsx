@@ -85,7 +85,7 @@ export default function NavbarPage() {
         {/* Desktop Auth Actions */}
         <div className="hidden items-center gap-3 md:flex">
           <Link
-            href="/login"
+            href="/sign-in"
             className={cn(
               buttonVariants({ variant: "ghost" }),
               "text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-[#005c8a]"
@@ -94,7 +94,7 @@ export default function NavbarPage() {
             Login
           </Link>
           <Link
-            href="/register"
+            href="/sign-up"
             className={cn(
               buttonVariants({ variant: "default" }),
               "h-9 gap-1.5 rounded-lg bg-[#005c8a] px-4 text-sm font-medium text-white hover:bg-[#004a70]"
@@ -163,7 +163,7 @@ export default function NavbarPage() {
 
               <div className="flex items-center gap-2">
                 <Link
-                  href="/login"
+                  href="/sign-in"
                   onClick={closeMobileMenu}
                   className={cn(
                     buttonVariants({ variant: "outline" }),
@@ -173,7 +173,7 @@ export default function NavbarPage() {
                   Login
                 </Link>
                 <Link
-                  href="/register"
+                  href="/sign-up"
                   onClick={closeMobileMenu}
                   className={cn(
                     buttonVariants({ variant: "default" }),
