@@ -20,12 +20,6 @@ import {
   PopoverTrigger,
 } from "../ui/popover"
 
-const NAV_LINKS = [
-  { href: "/contact", label: "Contact" },
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/book-appointment", label: "Book Appointment" },
-]
-
 export default function NavbarPage() {
   const pathname = usePathname()
   const mobileMenuRef = useRef<HTMLDivElement>(null)
@@ -36,7 +30,13 @@ export default function NavbarPage() {
 
   const { data: session } = useSession()
   const user = session?.user
-  console.log("User session data:", user)
+  const dashboardHref = user?.role ? `/dashboard/${user.role}` : "/sign-in"
+
+  const navLinks = [
+    { href: "/contact", label: "Contact" },
+    { href: dashboardHref, label: "Dashboard" },
+    { href: "/book-appointment", label: "Book Appointment" },
+  ]
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-sm">
@@ -77,7 +77,7 @@ export default function NavbarPage() {
 
         {/* Desktop Navigation */}
         <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
-          {NAV_LINKS.map(({ href, label }) => {
+          {navLinks.map(({ href, label }) => {
             const isActive = pathname === href
             return (
               <Link
@@ -101,7 +101,15 @@ export default function NavbarPage() {
         {user ? (
           <>
             <Popover>
-              <PopoverTrigger className="cursor-pointer rounded-full outline-none">
+              <PopoverTrigger className="flex cursor-pointer items-center gap-2.5 rounded-full py-1 pr-1 pl-3 transition-colors outline-none hover:bg-slate-100">
+                <span className="hidden flex-col items-end leading-tight sm:flex">
+                  <span className="text-sm font-medium text-slate-800">
+                    {user?.name?.trim().split(/\s+/).slice(0, 2).join(" ")}
+                  </span>
+                  <span className="text-[11px] font-medium text-[#005c8a] capitalize">
+                    {user?.role || "patient"}
+                  </span>
+                </span>
                 <Avatar className="cursor-pointer rounded-full ring-2 ring-[#005c8a]/15 transition-transform hover:scale-105">
                   <AvatarImage src={user?.image || ""} />
                   <AvatarFallback className="rounded-full bg-[#edf1ff] text-xs font-semibold text-[#005c8a]">
@@ -180,7 +188,7 @@ export default function NavbarPage() {
             className="fixed inset-x-4 top-18 m-0 w-auto rounded-xl border border-slate-200 bg-white p-4 shadow-lg backdrop:bg-slate-900/20"
           >
             <nav aria-label="Mobile" className="flex flex-col gap-1">
-              {NAV_LINKS.map(({ href, label }) => {
+              {navLinks.map(({ href, label }) => {
                 const isActive = pathname === href
                 return (
                   <Link
