@@ -12,11 +12,17 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_OAUTH_CLIENT_ID as string,
+      clientSecret: process.env.GOOGLE_OAUTH_CLIENT_SECRET as string,
+    },
+  },
   user: {
     additionalFields: {
       role: {
         type: ["patient", "receptionist", "doctor"],
-        defaultValue:"patient",
+        defaultValue: "patient",
         input: true,
       },
     },
