@@ -30,7 +30,7 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { toast } from "@/components/ui/toast"
-import { signIn, signUp } from "@/lib/auth-client"
+import {signIn, signUp } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
 type UserRole = "patient" | "receptionist" | "doctor"
@@ -105,7 +105,7 @@ export default function SignUpPage() {
         email,
         password,
         image,
-        role
+        role,
       })
 
       if (error) {
@@ -137,23 +137,32 @@ export default function SignUpPage() {
     }
   }
 
-//   const handleGoogleSignUp = async () => {
-//     setIsGoogleLoading(true)
+  const handleGoogleSignUp = async () => {
+    setIsGoogleLoading(true)
 
-//     try {
-//       await signIn.social({
-//         provider: "google",
-//         callbackURL: "/dashboard",
-//       })
-//     } catch {
-//       toast.add({
-//         title: "Google sign up failed",
-//         description: "Unable to continue with Google. Please try again.",
-//         type: "error",
-//       })
-//       setIsGoogleLoading(false)
-//     }
-//   }
+    try {
+      const { error } = await signIn.social({
+        provider: "google",
+        callbackURL: "/?auth=google-success",
+      })
+
+      if (error) {
+        toast.add({
+          title: "Google sign in failed",
+          description: error.message || "Unable to continue with Google.",
+          type: "error",
+        })
+        setIsGoogleLoading(false)
+      }
+    } catch {
+      toast.add({
+        title: "Google sign In failed",
+        description: "Unable to continue with Google. Please try again.",
+        type: "error",
+      })
+      setIsGoogleLoading(false)
+    }
+  }
 
   const isBusy = isLoading || isGoogleLoading
 
@@ -201,46 +210,44 @@ export default function SignUpPage() {
                     aria-label="Account role"
                     className="grid grid-cols-1 gap-2 sm:grid-cols-3"
                   >
-                    {ROLES.map(
-                      ({ value, label, description, icon: Icon }) => {
-                        const selected = role === value
-                        return (
-                          <button
-                            key={value}
-                            type="button"
-                            role="radio"
-                            aria-checked={selected}
-                            disabled={isBusy}
-                            onClick={() => setRole(value)}
+                    {ROLES.map(({ value, label, description, icon: Icon }) => {
+                      const selected = role === value
+                      return (
+                        <button
+                          key={value}
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          disabled={isBusy}
+                          onClick={() => setRole(value)}
+                          className={cn(
+                            "flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-all duration-150 active:scale-[0.99]",
+                            selected
+                              ? "border-[#005c8a] bg-[#f0f7fb] ring-2 ring-[#005c8a]/15"
+                              : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70"
+                          )}
+                        >
+                          <span
                             className={cn(
-                              "flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-all duration-150 active:scale-[0.99]",
+                              "flex size-8 shrink-0 items-center justify-center rounded-lg",
                               selected
-                                ? "border-[#005c8a] bg-[#f0f7fb] ring-2 ring-[#005c8a]/15"
-                                : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70"
+                                ? "bg-[#005c8a] text-white"
+                                : "bg-slate-100 text-slate-600"
                             )}
                           >
-                            <span
-                              className={cn(
-                                "flex size-8 shrink-0 items-center justify-center rounded-lg",
-                                selected
-                                  ? "bg-[#005c8a] text-white"
-                                  : "bg-slate-100 text-slate-600"
-                              )}
-                            >
-                              <Icon className="size-4" aria-hidden="true" />
+                            <Icon className="size-4" aria-hidden="true" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-sm leading-tight font-semibold text-slate-900">
+                              {label}
                             </span>
-                            <span className="min-w-0">
-                              <span className="block text-sm leading-tight font-semibold text-slate-900">
-                                {label}
-                              </span>
-                              <span className="block truncate text-[11px] text-slate-500">
-                                {description}
-                              </span>
+                            <span className="block truncate text-[11px] text-slate-500">
+                              {description}
                             </span>
-                          </button>
-                        )
-                      }
-                    )}
+                          </span>
+                        </button>
+                      )
+                    })}
                   </div>
                 </Field>
 
@@ -249,7 +256,7 @@ export default function SignUpPage() {
                   variant="outline"
                   type="button"
                   disabled={isBusy}
-                //   onClick={handleGoogleSignUp}
+                    onClick={handleGoogleSignUp}
                   className="h-9.5 w-full cursor-pointer gap-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 shadow-2xs transition-all duration-150 hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 hover:shadow-sm active:scale-[0.99]"
                 >
                   {isGoogleLoading ? (

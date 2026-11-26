@@ -75,23 +75,32 @@ export default function SignInPage() {
     }
   }
 
-//   const handleGoogleSignIn = async () => {
-//     setIsGoogleLoading(true)
+  const handleGoogleSignIn = async () => {
+    setIsGoogleLoading(true)
 
-//     try {
-//       await signIn.social({
-//         provider: "google",
-//         callbackURL: "/dashboard",
-//       })
-//     } catch {
-//       toast.add({
-//         title: "Google sign in failed",
-//         description: "Unable to continue with Google. Please try again.",
-//         type: "error",
-//       })
-//       setIsGoogleLoading(false)
-//     }
-//   }
+    try {
+      const { error } = await signIn.social({
+        provider: "google",
+        callbackURL: "/?auth=google-success",
+      })
+
+      if (error) {
+        toast.add({
+          title: "Google sign in failed",
+          description: error.message || "Unable to continue with Google.",
+          type: "error",
+        })
+        setIsGoogleLoading(false)
+      }
+    } catch {
+      toast.add({
+        title: "Google sign in failed",
+        description: "Unable to continue with Google. Please try again.",
+        type: "error",
+      })
+      setIsGoogleLoading(false)
+    }
+  }
 
   const isBusy = isLoading || isGoogleLoading
 
@@ -131,7 +140,7 @@ export default function SignInPage() {
                   variant="outline"
                   type="button"
                   disabled={isBusy}
-                //   onClick={handleGoogleSignIn}
+                  onClick={handleGoogleSignIn}
                   className="h-10.5 w-full cursor-pointer gap-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 shadow-2xs transition-all duration-150 hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 hover:shadow-sm active:scale-[0.99]"
                 >
                   {isGoogleLoading ? (
