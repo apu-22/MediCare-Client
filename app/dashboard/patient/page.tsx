@@ -1,0 +1,147 @@
+"use client"
+
+import Link from "next/link"
+import { FileUp, Headphones, Phone, Plus, RefreshCw } from "lucide-react"
+
+import HealthProfile from "@/components/dashboard/pateint/dashboard/health-profile"
+import NextAppointment from "@/components/dashboard/pateint/dashboard/next-appointment"
+import Prescriptions from "@/components/dashboard/pateint/dashboard/prescriptions"
+import RecentVisits from "@/components/dashboard/pateint/dashboard/recent-visits"
+import { buttonVariants } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { useSession } from "@/lib/auth-client"
+import { cn } from "@/lib/utils"
+
+const HELP_ACTIONS = [
+  {
+    label: "Request a refill",
+    href: "/dashboard/patient/prescriptions",
+    icon: RefreshCw,
+  },
+  {
+    label: "Upload a report",
+    href: "/dashboard/patient/medical-history",
+    icon: FileUp,
+  },
+  {
+    label: "Call the chamber desk",
+    href: "tel:+8801711000000",
+    icon: Headphones,
+  },
+]
+
+export default function PatientDashboardPage() {
+  const { data: session } = useSession()
+  const firstName = session?.user?.name?.split(" ")[0] || "Patient"
+
+  return (
+    <div className="min-h-[calc(100svh-4rem)] w-full bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-6xl space-y-6">
+        {/* Top Greeting & Primary Action */}
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              Good morning, {firstName}
+            </h1>
+            <p className="mt-1 text-sm text-slate-600">
+              You have one upcoming chamber appointment.
+            </p>
+          </div>
+
+          <Link
+            href="/dashboard/patient/book-appointment"
+            className={cn(
+              buttonVariants({ variant: "default" }),
+              "h-10 gap-1.5 rounded-lg bg-[#005c8a] px-4 text-sm font-semibold text-white shadow-xs hover:bg-[#004a70]"
+            )}
+          >
+            <Plus className="size-4" aria-hidden="true" />
+            <span>Book appointment</span>
+          </Link>
+        </div>
+
+        {/* Main 2-Column Dashboard Grid */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* Left Column */}
+          <div className="space-y-6 lg:col-span-8">
+            <NextAppointment />
+            <Prescriptions />
+            <RecentVisits />
+          </div>
+
+          {/* Right Column */}
+          <div className="space-y-6 lg:col-span-4">
+            <HealthProfile />
+
+            {/* Emergency Contact Card */}
+            <Card className="rounded-2xl border border-slate-200/80 bg-white text-slate-900 shadow-xs">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base font-semibold text-slate-900">
+                  Emergency contact
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">
+                      Sarah Rahman
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      Spouse &middot; +880 1711-000000
+                    </p>
+                  </div>
+
+                  <a
+                    href="tel:+8801711000000"
+                    aria-label="Call emergency contact"
+                    className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sky-50 text-[#005c8a] transition-colors hover:bg-sky-100"
+                  >
+                    <Phone className="size-4" aria-hidden="true" />
+                  </a>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Need Help Card */}
+            <Card className="rounded-2xl border border-slate-200/80 bg-white text-slate-900 shadow-xs">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base font-semibold text-slate-900">
+                  Need help?
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-1">
+                {HELP_ACTIONS.map(({ label, href, icon: Icon }) =>
+                  href.startsWith("tel:") ? (
+                    <a
+                      key={label}
+                      href={href}
+                      className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-[#005c8a]"
+                    >
+                      <Icon
+                        className="size-4 shrink-0 text-[#005c8a]"
+                        aria-hidden="true"
+                      />
+                      <span>{label}</span>
+                    </a>
+                  ) : (
+                    <Link
+                      key={label}
+                      href={href}
+                      className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-[#005c8a]"
+                    >
+                      <Icon
+                        className="size-4 shrink-0 text-[#005c8a]"
+                        aria-hidden="true"
+                      />
+                      <span>{label}</span>
+                    </Link>
+                  )
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
