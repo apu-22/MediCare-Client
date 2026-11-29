@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { SelectDate } from "@/components/dashboard/patient/book-appointment/select-date"
 import {
@@ -14,6 +14,8 @@ import {
 } from "@/components/dashboard/patient/book-appointment/visit-details"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent } from "@/components/ui/card"
+import { postAppointment } from "@/lib/actions/actionsAPI"
+import { getBookedTimesByDate } from "@/lib/api/getAPI"
 import { useSession } from "@/lib/auth-client"
 
 export interface DoctorSlot {
@@ -81,17 +83,14 @@ export function BookAppointmentClient({ doctor }: { doctor: DoctorChamber }) {
   const [visitType, setVisitType] = useState<VisitType>("new")
   const [reason, setReason] = useState("")
   const [isConfirmed, setIsConfirmed] = useState(false)
+  const [bookedTimes, setBookedTimes] = useState<string[]>([])
+  const [bookingError, setBookingError] = useState<string | null>(null)
 
   const patientName = session?.user?.name || "Patient"
   const patientInitials = getInitials(patientName) || "P"
   const patientId = session?.user?.id
     ? `#${session.user.id.slice(-6).toUpperCase()}`
     : "—"
-
-  const slots: TimeSlot[] = doctor.slots.map((slot) => ({
-    ...slot,
-    booked: false,
-  }))
 
   const formattedDate = selectedDate.toLocaleDateString("en-US", {
     weekday: "short",
@@ -100,15 +99,63 @@ export function BookAppointmentClient({ doctor }: { doctor: DoctorChamber }) {
     year: "numeric",
   })
 
+  useEffect(() => {
+    let active = true
+    getBookedTimesByDate(formattedDate).then((times) => {
+      if (active) setBookedTimes(times)
+    })
+    return () => {
+      active = false
+    }
+  }, [formattedDate])
+
+  const slots: TimeSlot[] = doctor.slots.map((slot) => ({
+    ...slot,
+    booked: bookedTimes.includes(slot.time),
+  }))
+
   const handleSelectDate = (date: Date) => {
     setSelectedDate(date)
     setSelectedSlot(null)
     setIsConfirmed(false)
+    setBookingError(null)
   }
 
   const handleSelectSlot = (slot: TimeSlot) => {
     setSelectedSlot(slot)
     setIsConfirmed(false)
+    setBookingError(null)
+  }
+
+  const handleBookAppointment = async () => {
+    if (!selectedSlot) return
+    setBookingError(null)
+
+    const appointmentData = {
+      patientId: session?.user?.id || null,
+      patientName,
+      doctorId: doctor._id,
+      doctorName: doctor.name,
+      date: formattedDate,
+      time: selectedSlot.time,
+      token: selectedSlot.token,
+      visitType,
+      reason,
+      location: `${doctor.chamberName}, ${doctor.chamberAddress}`,
+      consultationFee: doctor.consultationFee,
+    }
+
+    try {
+      await postAppointment(appointmentData)
+      setBookedTimes((prev) => [...prev, selectedSlot.time])
+      setIsConfirmed(true)
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to book appointment."
+      setBookingError(message)
+      const latestBooked = await getBookedTimesByDate(formattedDate)
+      setBookedTimes(latestBooked)
+    }
   }
 
   return (
@@ -197,7 +244,7 @@ export function BookAppointmentClient({ doctor }: { doctor: DoctorChamber }) {
           </div>
 
           {/* Right Column */}
-          <div className="lg:col-span-4">
+          <div className="space-y-3 lg:col-span-4">
             <SummaryCard
               patientName={patientName}
               patientImageUrl={session?.user?.image || undefined}
@@ -210,8 +257,13 @@ export function BookAppointmentClient({ doctor }: { doctor: DoctorChamber }) {
               location={`${doctor.chamberName}, ${doctor.chamberAddress}`}
               consultationFee={`৳${doctor.consultationFee}`}
               isConfirmed={isConfirmed}
-              onConfirm={() => setIsConfirmed(true)}
+              handleBookAppointment={handleBookAppointment}
             />
+            {bookingError && (
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
+                {bookingError}
+              </p>
+            )}
           </div>
         </div>
       </div>

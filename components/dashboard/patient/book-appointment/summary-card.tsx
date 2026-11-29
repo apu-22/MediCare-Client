@@ -17,7 +17,7 @@ interface SummaryCardProps {
   location: string
   consultationFee: string
   isConfirmed: boolean
-  onConfirm: () => void
+  handleBookAppointment: () => void
 }
 
 export function SummaryCard({
@@ -32,7 +32,7 @@ export function SummaryCard({
   location,
   consultationFee,
   isConfirmed,
-  onConfirm,
+  handleBookAppointment,
 }: SummaryCardProps) {
   const canConfirm = Boolean(timeLabel)
 
@@ -112,7 +112,7 @@ export function SummaryCard({
           <Button
             type="button"
             disabled={!canConfirm || isConfirmed}
-            onClick={onConfirm}
+            onClick={handleBookAppointment}
             className="h-10 w-full rounded-lg bg-[#005c8a] text-sm font-semibold text-white hover:bg-[#004a70] disabled:bg-[#dbeafe] disabled:text-slate-500 disabled:opacity-100"
           >
             {isConfirmed ? "Appointment confirmed" : "Confirm appointment"}
