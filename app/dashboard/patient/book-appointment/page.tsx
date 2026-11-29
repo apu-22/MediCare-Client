@@ -1,21 +1,5 @@
-import {
-  BookAppointmentClient,
-  type DoctorChamber,
-} from "@/components/dashboard/patient/book-appointment/book-appointment-client"
-
-async function getDoctor(): Promise<DoctorChamber | null> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
-
-  try {
-    const res = await fetch(`${apiUrl}/doctor`, { cache: "no-store" })
-    if (!res.ok) return null
-
-    const data: DoctorChamber[] = await res.json()
-    return data[0] ?? null
-  } catch {
-    return null
-  }
-}
+import { BookAppointmentClient } from "@/components/dashboard/patient/book-appointment/book-appointment-client"
+import { getDoctor } from "@/lib/api/getAPI"
 
 export default async function BookAppointmentPage() {
   const doctor = await getDoctor()

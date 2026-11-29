@@ -1,0 +1,32 @@
+import type { VisitType } from "@/components/dashboard/patient/book-appointment/visit-details"
+
+export interface CreateAppointmentPayload {
+  patientId: string | null
+  patientName: string
+  doctorId: string
+  doctorName: string
+  date: string
+  time: string
+  token: string
+  visitType: VisitType
+  reason: string
+  location: string
+  consultationFee: number
+}
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
+
+export async function postAppointment(payload: CreateAppointmentPayload) {
+  const res = await fetch(`${API_URL}/appointment`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  })
+
+  if (!res.ok) {
+    const errData = await res.json().catch(() => null)
+    throw new Error(errData?.message || `Failed to book appointment (${res.status})`)
+  }
+
+  return res.json()
+}
