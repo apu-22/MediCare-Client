@@ -7,6 +7,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+const FULL_WEEKDAYS = [
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+]
 
 interface SelectDateProps {
   currentMonth: Date
@@ -14,6 +23,7 @@ interface SelectDateProps {
   selectedDate: Date
   onSelectDate: (date: Date) => void
   today: Date
+  closedDays?: string[]
 }
 
 function isSameDay(a: Date, b: Date) {
@@ -30,7 +40,15 @@ export function SelectDate({
   selectedDate,
   onSelectDate,
   today,
+  closedDays = [],
 }: SelectDateProps) {
+  const normalizedClosedDays = closedDays.map((d) => d.toLowerCase())
+  const closedText =
+    closedDays.length > 0
+      ? `${closedDays
+          .map((d) => d.charAt(0).toUpperCase() + d.slice(1).toLowerCase() + "s")
+          .join(", ")} are closed.`
+      : null
   const year = currentMonth.getFullYear()
   const month = currentMonth.getMonth()
 
@@ -105,11 +123,12 @@ export function SelectDate({
               return <div key={`empty-${idx}`} />
             }
 
-            const isSunday = date.getDay() === 0
+            const dayName = FULL_WEEKDAYS[date.getDay()]
+            const isClosedDay = normalizedClosedDays.includes(dayName)
             const isPast =
               date <
               new Date(today.getFullYear(), today.getMonth(), today.getDate())
-            const isDisabled = isSunday || isPast
+            const isDisabled = isClosedDay || isPast
             const isSelected = isSameDay(date, selectedDate)
             const isToday = isSameDay(date, today)
 
@@ -139,7 +158,9 @@ export function SelectDate({
           })}
         </div>
 
-        <p className="mt-4 text-xs text-slate-500">Sundays are closed.</p>
+        {closedText && (
+          <p className="mt-4 text-xs text-slate-500">{closedText}</p>
+        )}
       </CardContent>
     </Card>
   )

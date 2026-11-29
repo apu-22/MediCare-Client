@@ -1,12 +1,13 @@
 "use client"
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 
 interface SummaryCardProps {
   patientName: string
+  patientImageUrl?: string
   patientInitials: string
   patientId: string
   doctorName: string
@@ -21,6 +22,7 @@ interface SummaryCardProps {
 
 export function SummaryCard({
   patientName,
+  patientImageUrl,
   patientInitials,
   patientId,
   doctorName,
@@ -34,6 +36,8 @@ export function SummaryCard({
 }: SummaryCardProps) {
   const canConfirm = Boolean(timeLabel)
 
+  // console.log("patientID: ", patientId)
+
   return (
     <Card className="rounded-2xl border border-slate-200/80 bg-white text-slate-900 shadow-xs lg:sticky lg:top-6">
       <CardHeader className="pb-2">
@@ -45,12 +49,15 @@ export function SummaryCard({
       <CardContent className="space-y-4">
         <div className="flex items-center gap-3">
           <Avatar size="lg" className="bg-[#cfe2ff] after:border-transparent">
+            <AvatarImage src={patientImageUrl || ""} />
             <AvatarFallback className="bg-[#cfe2ff] text-sm font-semibold text-[#005c8a]">
               {patientInitials}
             </AvatarFallback>
           </Avatar>
           <div>
-            <p className="text-sm font-semibold text-slate-900">{patientName}</p>
+            <p className="text-sm font-semibold text-slate-900">
+              {patientName}
+            </p>
             <p className="text-xs text-slate-500">ID {patientId}</p>
           </div>
         </div>
@@ -70,9 +77,7 @@ export function SummaryCard({
             <span className="text-slate-500">Time</span>
             <span
               className={
-                timeLabel
-                  ? "font-semibold text-slate-900"
-                  : "text-slate-500"
+                timeLabel ? "font-semibold text-slate-900" : "text-slate-500"
               }
             >
               {timeLabel ?? "Not selected"}
@@ -82,9 +87,7 @@ export function SummaryCard({
             <span className="text-slate-500">Token</span>
             <span
               className={
-                tokenLabel
-                  ? "font-semibold text-[#005c8a]"
-                  : "text-slate-500"
+                tokenLabel ? "font-semibold text-[#005c8a]" : "text-slate-500"
               }
             >
               {tokenLabel ?? "–"}
