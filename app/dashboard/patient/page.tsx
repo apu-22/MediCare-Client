@@ -1,14 +1,21 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { FileUp, Headphones, Phone, Plus, RefreshCw } from "lucide-react"
 
-import HealthProfile from "@/components/dashboard/pateint/dashboard/health-profile"
-import NextAppointment from "@/components/dashboard/pateint/dashboard/next-appointment"
-import Prescriptions from "@/components/dashboard/pateint/dashboard/prescriptions"
-import RecentVisits from "@/components/dashboard/pateint/dashboard/recent-visits"
+import HealthProfile from "@/components/dashboard/patient/dashboard/health-profile"
+import NextAppointment from "@/components/dashboard/patient/dashboard/next-appointment"
+import Prescriptions from "@/components/dashboard/patient/dashboard/prescriptions"
+import RecentVisits from "@/components/dashboard/patient/dashboard/recent-visits"
 import { buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { updateAppointmentStatus } from "@/lib/actions/actionsAPI"
+import {
+  getDoctor,
+  getPatientAppointments,
+  type Appointment,
+} from "@/lib/api/getAPI"
 import { useSession } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
@@ -31,8 +38,69 @@ const HELP_ACTIONS = [
 ]
 
 export default function PatientDashboardPage() {
-  const { data: session } = useSession()
+  const { data: session, isPending: isSessionPending } = useSession()
   const firstName = session?.user?.name?.split(" ")[0] || "Patient"
+  const patientId = session?.user?.id
+
+  const [appointments, setAppointments] = useState<Appointment[]>([])
+  const [doctorImage, setDoctorImage] = useState<string | undefined>(undefined)
+  const [loadedPatientId, setLoadedPatientId] = useState<string | null>(null)
+  const [isCancelling, setIsCancelling] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    getDoctor().then((doctor) => {
+      if (active && doctor?.image) {
+        setDoctorImage(doctor.image)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!patientId) return
+
+    let active = true
+    getPatientAppointments(patientId).then((data) => {
+      if (active) {
+        setAppointments(data)
+        setLoadedPatientId(patientId)
+      }
+    })
+
+    return () => {
+      active = false
+    }
+  }, [patientId])
+
+  const loading =
+    isSessionPending || (Boolean(patientId) && loadedPatientId !== patientId)
+
+  const upcomingAppointments = appointments.filter(
+    (item) => item.status !== "cancelled" && item.status !== "completed"
+  )
+  const nextAppointment = upcomingAppointments[0] ?? null
+  const recentAppointments = appointments.filter(
+    (item) => item._id !== nextAppointment?._id
+  )
+
+  const handleCancelAppointment = async (id: string) => {
+    setIsCancelling(true)
+    try {
+      await updateAppointmentStatus(id, "cancelled")
+      setAppointments((prev) =>
+        prev.map((item) =>
+          item._id === id ? { ...item, status: "cancelled" } : item
+        )
+      )
+    } catch (error) {
+      console.error("Failed to cancel appointment:", error)
+    } finally {
+      setIsCancelling(false)
+    }
+  }
 
   return (
     <div className="min-h-[calc(100svh-4rem)] w-full bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
@@ -44,7 +112,9 @@ export default function PatientDashboardPage() {
               Good morning, {firstName}
             </h1>
             <p className="mt-1 text-sm text-slate-600">
-              You have one upcoming chamber appointment.
+              {upcomingAppointments.length > 0
+                ? `You have ${upcomingAppointments.length} upcoming chamber appointment${upcomingAppointments.length > 1 ? "s" : ""}.`
+                : "You have no upcoming chamber appointments."}
             </p>
           </div>
 
@@ -64,9 +134,15 @@ export default function PatientDashboardPage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Column */}
           <div className="space-y-6 lg:col-span-8">
-            <NextAppointment />
+            <NextAppointment
+              appointment={nextAppointment}
+              doctorImage={doctorImage}
+              loading={loading}
+              onCancel={handleCancelAppointment}
+              isCancelling={isCancelling}
+            />
             <Prescriptions />
-            <RecentVisits />
+            <RecentVisits appointments={recentAppointments} />
           </div>
 
           {/* Right Column */}
