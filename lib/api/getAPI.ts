@@ -1,4 +1,28 @@
 import type { DoctorChamber } from "@/components/dashboard/patient/book-appointment/book-appointment-client"
+import type { VisitType } from "@/components/dashboard/patient/book-appointment/visit-details"
+
+export type AppointmentStatus =
+  | "confirmed"
+  | "checked-in"
+  | "completed"
+  | "cancelled"
+
+export interface Appointment {
+  _id: string
+  patientId: string | null
+  patientName: string
+  doctorId: string
+  doctorName: string
+  date: string
+  time: string
+  token: string
+  visitType: VisitType
+  reason: string
+  location: string
+  consultationFee: number
+  status?: AppointmentStatus
+  createdAt?: string
+}
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
 
@@ -24,6 +48,22 @@ export async function getBookedTimesByDate(date: string): Promise<string[]> {
 
     const data: Array<{ time: string }> = await res.json()
     return data.map((item) => item.time)
+  } catch {
+    return []
+  }
+}
+
+export async function getPatientAppointments(
+  patientId: string
+): Promise<Appointment[]> {
+  try {
+    const res = await fetch(
+      `${API_URL}/appointments?patientId=${encodeURIComponent(patientId)}`,
+      { cache: "no-store" }
+    )
+    if (!res.ok) return []
+
+    return res.json()
   } catch {
     return []
   }

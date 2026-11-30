@@ -1,4 +1,5 @@
 import type { VisitType } from "@/components/dashboard/patient/book-appointment/visit-details"
+import type { AppointmentStatus } from "@/lib/api/getAPI"
 
 export interface CreateAppointmentPayload {
   patientId: string | null
@@ -25,7 +26,29 @@ export async function postAppointment(payload: CreateAppointmentPayload) {
 
   if (!res.ok) {
     const errData = await res.json().catch(() => null)
-    throw new Error(errData?.message || `Failed to book appointment (${res.status})`)
+    throw new Error(
+      errData?.message || `Failed to book appointment (${res.status})`
+    )
+  }
+
+  return res.json()
+}
+
+export async function updateAppointmentStatus(
+  appointmentId: string,
+  status: AppointmentStatus
+) {
+  const res = await fetch(`${API_URL}/appointment/${appointmentId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status }),
+  })
+
+  if (!res.ok) {
+    const errData = await res.json().catch(() => null)
+    throw new Error(
+      errData?.message || `Failed to update appointment (${res.status})`
+    )
   }
 
   return res.json()
