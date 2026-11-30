@@ -1,17 +1,79 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { CalendarPlus, UserPlus } from "lucide-react"
 
 import DeskAppointments from "@/components/dashboard/receptionist/dashboard/desk-appointments"
 import ReceptionistStatsCards from "@/components/dashboard/receptionist/dashboard/stats-cards"
 import { buttonVariants } from "@/components/ui/button"
+import { updateAppointment } from "@/lib/actions/actionsAPI"
+import {
+  getAllAppointments,
+  type Appointment,
+  type AppointmentStatus,
+} from "@/lib/api/getAPI"
 import { useSession } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
 export default function ReceptionistDashboardPage() {
   const { data: session } = useSession()
   const deskName = session?.user?.name || "Desk Reception"
+
+  const [appointments, setAppointments] = useState<Appointment[]>([])
+  const [hasLoaded, setHasLoaded] = useState(false)
+  const [updatingId, setUpdatingId] = useState<string | null>(null)
+  const [refreshTick, setRefreshTick] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    getAllAppointments().then((data) => {
+      if (active) {
+        setAppointments(data)
+        setHasLoaded(true)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [refreshTick])
+
+  const handleRefresh = () => {
+    setRefreshTick((n) => n + 1)
+  }
+
+  const handleUpdateStatus = async (
+    id: string,
+    status: AppointmentStatus
+  ) => {
+    setUpdatingId(id)
+    try {
+      await updateAppointment(id, { status })
+      setAppointments((prev) =>
+        prev.map((item) => (item._id === id ? { ...item, status } : item))
+      )
+    } catch (error) {
+      console.error("Failed to update status:", error)
+    } finally {
+      setUpdatingId(null)
+    }
+  }
+
+  const handleCollectFee = async (id: string) => {
+    setUpdatingId(id)
+    try {
+      await updateAppointment(id, { paymentStatus: "paid" })
+      setAppointments((prev) =>
+        prev.map((item) =>
+          item._id === id ? { ...item, paymentStatus: "paid" } : item
+        )
+      )
+    } catch (error) {
+      console.error("Failed to collect fee:", error)
+    } finally {
+      setUpdatingId(null)
+    }
+  }
 
   return (
     <div className="min-h-[calc(100svh-4rem)] w-full bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
@@ -43,20 +105,23 @@ export default function ReceptionistDashboardPage() {
             </Link>
 
             <Link
-              href="/dashboard/receptionist/appointment-booking"
+              href="/dashboard/patient/book-appointment"
               className={cn(
                 buttonVariants({ variant: "default" }),
                 "h-10 gap-1.5 rounded-lg bg-emerald-700 px-4 text-sm font-semibold text-white shadow-xs hover:bg-emerald-800"
               )}
             >
               <CalendarPlus className="size-4" aria-hidden="true" />
-              <span>+ Book Appointment</span>
+              <span>Book Appointment</span>
             </Link>
           </div>
         </div>
 
         {/* Daily Desk KPI Summary */}
-        <ReceptionistStatsCards />
+        <ReceptionistStatsCards
+          appointments={appointments}
+          loading={!hasLoaded}
+        />
 
         {/* Live Desk Appointments & Queue */}
         <section
@@ -68,14 +133,21 @@ export default function ReceptionistDashboardPage() {
               id="desk-appointments-heading"
               className="text-base font-semibold text-slate-900"
             >
-              Today&apos;s Appointments
+              Desk Appointments
             </h2>
             <p className="text-xs text-slate-500">
               Live Desk Queue &amp; Check-in Status
             </p>
           </div>
 
-          <DeskAppointments />
+          <DeskAppointments
+            appointments={appointments}
+            loading={!hasLoaded}
+            updatingId={updatingId}
+            onRefresh={handleRefresh}
+            onUpdateStatus={handleUpdateStatus}
+            onCollectFee={handleCollectFee}
+          />
         </section>
       </div>
     </div>
