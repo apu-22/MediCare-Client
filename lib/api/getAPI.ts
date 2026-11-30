@@ -4,6 +4,7 @@ import type { VisitType } from "@/components/dashboard/patient/book-appointment/
 export type AppointmentStatus =
   | "confirmed"
   | "checked-in"
+  | "in-consultation"
   | "completed"
   | "cancelled"
 
@@ -21,6 +22,7 @@ export interface Appointment {
   location: string
   consultationFee: number
   status?: AppointmentStatus
+  paymentStatus?: "paid" | "unpaid"
   createdAt?: string
 }
 
@@ -61,6 +63,22 @@ export async function getPatientAppointments(
       `${API_URL}/appointments?patientId=${encodeURIComponent(patientId)}`,
       { cache: "no-store" }
     )
+    if (!res.ok) return []
+
+    return res.json()
+  } catch {
+    return []
+  }
+}
+
+export async function getAllAppointments(
+  date?: string
+): Promise<Appointment[]> {
+  try {
+    const url = date
+      ? `${API_URL}/appointments?date=${encodeURIComponent(date)}`
+      : `${API_URL}/appointments`
+    const res = await fetch(url, { cache: "no-store" })
     if (!res.ok) return []
 
     return res.json()

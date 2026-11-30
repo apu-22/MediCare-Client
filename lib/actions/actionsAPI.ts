@@ -34,14 +34,17 @@ export async function postAppointment(payload: CreateAppointmentPayload) {
   return res.json()
 }
 
-export async function updateAppointmentStatus(
+export async function updateAppointment(
   appointmentId: string,
-  status: AppointmentStatus
+  updates: {
+    status?: AppointmentStatus
+    paymentStatus?: "paid" | "unpaid"
+  }
 ) {
   const res = await fetch(`${API_URL}/appointment/${appointmentId}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ status }),
+    body: JSON.stringify(updates),
   })
 
   if (!res.ok) {
@@ -52,4 +55,11 @@ export async function updateAppointmentStatus(
   }
 
   return res.json()
+}
+
+export async function updateAppointmentStatus(
+  appointmentId: string,
+  status: AppointmentStatus
+) {
+  return updateAppointment(appointmentId, { status })
 }
