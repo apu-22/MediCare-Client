@@ -35,7 +35,7 @@ export default function NavbarPage() {
   const navLinks = [
     { href: "/contact", label: "Contact" },
     { href: dashboardHref, label: "Dashboard" },
-    { href: "/book-appointment", label: "Book Appointment" },
+    { href: `dashboard/${user?.role}/book-appointment`, label: "Book Appointment" },
   ]
 
   return (
@@ -146,10 +146,7 @@ export default function NavbarPage() {
             <div className="hidden items-center gap-3 md:flex">
               <Link
                 href="/sign-in"
-                className={cn(
-                  buttonVariants({ variant: "ghost" }),
-                  "text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-[#005c8a]"
-                )}
+                className="inline-flex h-9 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:border-[#005c8a]/30 hover:bg-sky-50 hover:text-[#005c8a]"
               >
                 Login
               </Link>
@@ -210,27 +207,12 @@ export default function NavbarPage() {
             </nav>
 
             <div className="mt-3 border-t border-slate-200 pt-3">
-              <a
-                href="tel:1-800-633-4227"
-                className="mb-3 flex items-center justify-center gap-1.5 rounded-full bg-[#edf1ff] px-3 py-1.5 text-xs font-medium text-slate-700"
-              >
-                <Siren className="size-3.5 text-red-600" aria-hidden="true" />
-                <span>
-                  24/7 Hotline:{" "}
-                  <strong className="font-semibold text-red-600">
-                    1-800-MEDICARE
-                  </strong>
-                </span>
-              </a>
 
               <div className="flex items-center gap-2">
                 <Link
                   href="/sign-in"
                   onClick={closeMobileMenu}
-                  className={cn(
-                    buttonVariants({ variant: "outline" }),
-                    "flex-1 text-sm font-medium"
-                  )}
+                  className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:border-[#005c8a]/30 hover:bg-sky-50 hover:text-[#005c8a]"
                 >
                   Login
                 </Link>
@@ -239,7 +221,7 @@ export default function NavbarPage() {
                   onClick={closeMobileMenu}
                   className={cn(
                     buttonVariants({ variant: "default" }),
-                    "flex-1 gap-1.5 bg-[#005c8a] text-sm font-medium text-white hover:bg-[#004a70]"
+                    "h-9 flex-1 cursor-pointer gap-1.5 rounded-lg bg-[#005c8a] text-sm font-medium text-white hover:bg-[#004a70]"
                   )}
                 >
                   <UserPlus className="size-4" aria-hidden="true" />
