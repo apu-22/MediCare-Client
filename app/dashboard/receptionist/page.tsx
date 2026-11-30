@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { CalendarPlus, UserPlus } from "lucide-react"
+import { Calendar, CalendarPlus, UserPlus } from "lucide-react"
 
 import DeskAppointments from "@/components/dashboard/receptionist/dashboard/desk-appointments"
 import ReceptionistStatsCards from "@/components/dashboard/receptionist/dashboard/stats-cards"
-import { buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { updateAppointment } from "@/lib/actions/actionsAPI"
 import {
   getAllAppointments,
@@ -16,6 +17,25 @@ import {
 import { useSession } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
+function formatInputDate(isoDate: string) {
+  if (!isoDate) return ""
+  const [year, month, day] = isoDate.split("-").map(Number)
+  return new Date(year, month - 1, day).toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  })
+}
+
+function getTodayIso() {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, "0")
+  const d = String(now.getDate()).padStart(2, "0")
+  return `${y}-${m}-${d}`
+}
+
 export default function ReceptionistDashboardPage() {
   const { data: session } = useSession()
   const deskName = session?.user?.name || "Desk Reception"
@@ -24,6 +44,7 @@ export default function ReceptionistDashboardPage() {
   const [hasLoaded, setHasLoaded] = useState(false)
   const [updatingId, setUpdatingId] = useState<string | null>(null)
   const [refreshTick, setRefreshTick] = useState(0)
+  const [selectedIsoDate, setSelectedIsoDate] = useState<string>("")
 
   useEffect(() => {
     let active = true
@@ -75,6 +96,11 @@ export default function ReceptionistDashboardPage() {
     }
   }
 
+  const formattedFilterDate = formatInputDate(selectedIsoDate)
+  const visibleAppointments = formattedFilterDate
+    ? appointments.filter((item) => item.date === formattedFilterDate)
+    : appointments
+
   return (
     <div className="min-h-[calc(100svh-4rem)] w-full bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-7xl space-y-6">
@@ -117,9 +143,57 @@ export default function ReceptionistDashboardPage() {
           </div>
         </div>
 
+        {/* Date Filter Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-xs">
+          <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
+            <Calendar className="size-4 text-emerald-700" aria-hidden="true" />
+            <span>
+              {formattedFilterDate
+                ? `Showing appointments for ${formattedFilterDate}`
+                : "Showing appointments for all dates"}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setSelectedIsoDate("")}
+              className={cn(
+                "h-8 cursor-pointer rounded-lg px-3 text-xs font-semibold",
+                !selectedIsoDate
+                  ? "bg-emerald-700 text-white hover:bg-emerald-800"
+                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              )}
+            >
+              All Dates
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setSelectedIsoDate(getTodayIso())}
+              className={cn(
+                "h-8 cursor-pointer rounded-lg px-3 text-xs font-semibold",
+                selectedIsoDate === getTodayIso()
+                  ? "bg-emerald-700 text-white hover:bg-emerald-800"
+                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              )}
+            >
+              Today
+            </Button>
+            <Input
+              type="date"
+              value={selectedIsoDate}
+              onChange={(e) => setSelectedIsoDate(e.target.value)}
+              aria-label="Filter appointments by date"
+              className="h-8 w-auto border-slate-200 bg-white text-xs text-slate-900 focus-visible:border-emerald-700 focus-visible:ring-emerald-700/20"
+            />
+          </div>
+        </div>
+
         {/* Daily Desk KPI Summary */}
         <ReceptionistStatsCards
-          appointments={appointments}
+          appointments={visibleAppointments}
           loading={!hasLoaded}
         />
 
@@ -141,7 +215,7 @@ export default function ReceptionistDashboardPage() {
           </div>
 
           <DeskAppointments
-            appointments={appointments}
+            appointments={visibleAppointments}
             loading={!hasLoaded}
             updatingId={updatingId}
             onRefresh={handleRefresh}
