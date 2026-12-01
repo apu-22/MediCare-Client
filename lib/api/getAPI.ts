@@ -2,7 +2,11 @@ import type { DoctorChamber } from "@/components/dashboard/patient/book-appointm
 import type { VisitType } from "@/components/dashboard/patient/book-appointment/visit-details"
 
 export type AppointmentStatus =
-  "confirmed" | "checked-in" | "in-consultation" | "completed" | "cancelled"
+  | "confirmed"
+  | "checked-in"
+  | "in-consultation"
+  | "completed"
+  | "cancelled"
 
 export type BookingSource = "online" | "walk_in" | "phone_call"
 
@@ -16,6 +20,19 @@ export interface PatientProfile {
   authUserId: string | null
   accountStatus: "unclaimed" | "active"
   createdAt?: string
+}
+
+export interface OnlinePatientProfile {
+  _id?: string
+  userId: string
+  name: string
+  phone: string
+  age: string
+  gender: string
+  bloodGroup: string
+  height: string
+  weight: string
+  allergies: string
 }
 
 export interface Appointment {
@@ -183,5 +200,24 @@ export async function getReceptionists(): Promise<ReceptionistUser[]> {
     return res.json()
   } catch {
     return []
+  }
+}
+
+export async function getOnlinePatientProfile(
+  userId: string
+): Promise<OnlinePatientProfile | null> {
+  if (!userId) return null
+
+  try {
+    const res = await fetch(
+      `${API_URL}/patient-profile?userId=${encodeURIComponent(userId)}`,
+      { cache: "no-store" }
+    )
+    if (!res.ok) return null
+
+    const data = await res.json()
+    return data ?? null
+  } catch {
+    return null
   }
 }

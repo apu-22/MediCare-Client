@@ -195,3 +195,30 @@ export async function removeReceptionist(userId: string) {
 
   return res.json()
 }
+
+export async function upsertPatientProfile(payload: {
+  userId: string
+  name: string
+  phone: string
+  age: string
+  gender: string
+  bloodGroup: string
+  height: string
+  weight: string
+  allergies: string
+}) {
+  const res = await fetch(`${API_URL}/patient-profile`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  })
+
+  if (!res.ok) {
+    const errData = await res.json().catch(() => null)
+    throw new Error(
+      errData?.message || `Failed to save profile (${res.status})`
+    )
+  }
+
+  return res.json()
+}

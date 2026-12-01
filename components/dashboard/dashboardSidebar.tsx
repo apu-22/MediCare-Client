@@ -67,7 +67,7 @@ const menuItemByRoles: Record<'patient' | 'doctor' | 'receptionist', MenuItem[]>
         {
             id: "profile-settings",
             name: "Profile & Settings",
-            url: "/dashboard/patient/settings",
+            url: "/dashboard/patient/profile&setting",
             icon: UserCog,
         },
     ],

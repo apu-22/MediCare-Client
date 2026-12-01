@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import Link from "next/link"
 import { FileUp, Headphones, Phone, Plus, RefreshCw } from "lucide-react"
+import Link from "next/link"
+import { useEffect, useState } from "react"
 
 import HealthProfile from "@/components/dashboard/patient/dashboard/health-profile"
 import NextAppointment from "@/components/dashboard/patient/dashboard/next-appointment"
@@ -13,8 +13,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { updateAppointmentStatus } from "@/lib/actions/actionsAPI"
 import {
   getDoctor,
+  getOnlinePatientProfile,
   getPatientAppointments,
   type Appointment,
+  type OnlinePatientProfile,
 } from "@/lib/api/getAPI"
 import { useSession } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
@@ -43,6 +45,8 @@ export default function PatientDashboardPage() {
   const patientId = session?.user?.id
 
   const [appointments, setAppointments] = useState<Appointment[]>([])
+  const [healthProfile, setHealthProfile] =
+    useState<OnlinePatientProfile | null>(null)
   const [doctorImage, setDoctorImage] = useState<string | undefined>(undefined)
   const [loadedPatientId, setLoadedPatientId] = useState<string | null>(null)
   const [isCancelling, setIsCancelling] = useState(false)
@@ -63,9 +67,13 @@ export default function PatientDashboardPage() {
     if (!patientId) return
 
     let active = true
-    getPatientAppointments(patientId).then((data) => {
+    Promise.all([
+      getPatientAppointments(patientId),
+      getOnlinePatientProfile(patientId),
+    ]).then(([apptData, profileData]) => {
       if (active) {
-        setAppointments(data)
+        setAppointments(apptData)
+        setHealthProfile(profileData)
         setLoadedPatientId(patientId)
       }
     })
@@ -147,7 +155,7 @@ export default function PatientDashboardPage() {
 
           {/* Right Column */}
           <div className="space-y-6 lg:col-span-4">
-            <HealthProfile />
+            <HealthProfile profile={healthProfile} loading={loading} />
 
             {/* Emergency Contact Card */}
             <Card className="rounded-2xl border border-slate-200/80 bg-white text-slate-900 shadow-xs">
