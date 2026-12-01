@@ -31,12 +31,26 @@ export default function NavbarPage() {
   const { data: session } = useSession()
   const user = session?.user
   const dashboardHref = user?.role ? `/dashboard/${user.role}` : "/sign-in"
+  const bookAppointmentHref =
+    user?.role === "receptionist"
+      ? "/dashboard/receptionist/appointment-booking"
+      : "/dashboard/patient/book-appointment"
 
-  const navLinks = [
-    { href: "/contact", label: "Contact" },
-    { href: dashboardHref, label: "Dashboard" },
-    { href: `dashboard/${user?.role}/book-appointment`, label: "Book Appointment" },
-  ]
+  const navLinks =
+    user?.role === "doctor"
+      ? [
+          { href: dashboardHref, label: "Dashboard" },
+          {
+            href: "/dashboard/doctor/consultation-prescription",
+            label: "Consultation & Rx",
+          },
+          { href: "/dashboard/doctor/doctor-setting", label: "Settings" },
+        ]
+      : [
+          { href: "/contact", label: "Contact" },
+          { href: dashboardHref, label: "Dashboard" },
+          { href: bookAppointmentHref, label: "Book Appointment" },
+        ]
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-sm">
