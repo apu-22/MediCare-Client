@@ -1,3 +1,7 @@
+import type {
+  DoctorChamber,
+  DoctorSlot,
+} from "@/components/dashboard/patient/book-appointment/book-appointment-client"
 import type { VisitType } from "@/components/dashboard/patient/book-appointment/visit-details"
 import type { AppointmentStatus, BookingSource } from "@/lib/api/getAPI"
 
@@ -123,6 +127,69 @@ export async function postPatient(payload: CreatePatientPayload) {
     const errData = await res.json().catch(() => null)
     throw new Error(
       errData?.message || `Failed to register patient (${res.status})`
+    )
+  }
+
+  return res.json()
+}
+
+export async function updateDoctorChamber(
+  doctorId: string,
+  updates: Partial<{
+    name: DoctorChamber["name"]
+    specialty: DoctorChamber["specialty"]
+    chamberName: DoctorChamber["chamberName"]
+    chamberAddress: DoctorChamber["chamberAddress"]
+    hours: DoctorChamber["hours"]
+    phone: DoctorChamber["phone"]
+    image: DoctorChamber["image"]
+    consultationFee: DoctorChamber["consultationFee"]
+    closedDays: DoctorChamber["closedDays"]
+    slots: DoctorSlot[]
+  }>
+) {
+  const res = await fetch(`${API_URL}/doctor/${doctorId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(updates),
+  })
+
+  if (!res.ok) {
+    const errData = await res.json().catch(() => null)
+    throw new Error(
+      errData?.message || `Failed to update chamber settings (${res.status})`
+    )
+  }
+
+  return res.json()
+}
+
+export async function assignReceptionist(email: string) {
+  const res = await fetch(`${API_URL}/receptionists/assign`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  })
+
+  if (!res.ok) {
+    const errData = await res.json().catch(() => null)
+    throw new Error(
+      errData?.message || `Failed to assign receptionist (${res.status})`
+    )
+  }
+
+  return res.json()
+}
+
+export async function removeReceptionist(userId: string) {
+  const res = await fetch(`${API_URL}/receptionists/${userId}/remove`, {
+    method: "PATCH",
+  })
+
+  if (!res.ok) {
+    const errData = await res.json().catch(() => null)
+    throw new Error(
+      errData?.message || `Failed to remove receptionist (${res.status})`
     )
   }
 

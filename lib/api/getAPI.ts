@@ -166,3 +166,22 @@ export async function getPatientByPhone(
     return null
   }
 }
+
+export interface ReceptionistUser {
+  _id: string
+  name: string
+  email: string
+  image?: string
+  role: string
+}
+
+export async function getReceptionists(): Promise<ReceptionistUser[]> {
+  try {
+    const res = await fetch(`${API_URL}/receptionists`, { cache: "no-store" })
+    if (!res.ok) return []
+
+    return res.json()
+  } catch {
+    return []
+  }
+}
