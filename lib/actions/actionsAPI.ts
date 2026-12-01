@@ -63,3 +63,39 @@ export async function updateAppointmentStatus(
 ) {
   return updateAppointment(appointmentId, { status })
 }
+
+export interface CreatePrescriptionPayload {
+  appointmentId: string
+  patientId: string | null
+  patientName: string
+  doctorName: string
+  date: string
+  chiefComplaint?: string
+  diagnosis: string
+  medicines: Array<{
+    name: string
+    dosage: string
+    duration: string
+    instructions?: string
+  }>
+  labTests?: string[]
+  advice: string
+  followUpDate?: string
+}
+
+export async function postPrescription(payload: CreatePrescriptionPayload) {
+  const res = await fetch(`${API_URL}/prescriptions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  })
+
+  if (!res.ok) {
+    const errData = await res.json().catch(() => null)
+    throw new Error(
+      errData?.message || `Failed to save prescription (${res.status})`
+    )
+  }
+
+  return res.json()
+}

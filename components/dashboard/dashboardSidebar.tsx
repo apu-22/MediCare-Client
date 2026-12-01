@@ -8,7 +8,6 @@ import {
     Calendar,
     CalendarPlus,
     ClipboardList,
-    ClipboardPen,
     FileHeart,
     ListChecks,
     Receipt,
@@ -92,16 +91,10 @@ const menuItemByRoles: Record<'patient' | 'doctor' | 'receptionist', MenuItem[]>
             icon: Users,
         },
         {
-            id: "consultation",
-            name: "Consultation",
-            url: "/dashboard/doctor/consultation",
+            id: "consultation-prescription",
+            name: "Consultation & Rx",
+            url: "/dashboard/doctor/consultation-prescription",
             icon: Stethoscope,
-        },
-        {
-            id: "manage-prescriptions",
-            name: "Manage Prescriptions",
-            url: "/dashboard/doctor/prescriptions",
-            icon: ClipboardPen,
         },
         {
             id: "payments-reports",
