@@ -8,6 +8,7 @@ import DeskAppointments from "@/components/dashboard/receptionist/dashboard/desk
 import ReceptionistStatsCards from "@/components/dashboard/receptionist/dashboard/stats-cards"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { toast } from "@/components/ui/toast"
 import { updateAppointment } from "@/lib/actions/actionsAPI"
 import {
   getAllAppointments,
@@ -73,8 +74,18 @@ export default function ReceptionistDashboardPage() {
       setAppointments((prev) =>
         prev.map((item) => (item._id === id ? { ...item, status } : item))
       )
+      toast.add({
+        title: "Status Updated",
+        description: `Appointment marked as ${status}.`,
+        type: "success",
+      })
     } catch (error) {
       console.error("Failed to update status:", error)
+      toast.add({
+        title: "Update Failed",
+        description: "Could not update appointment status.",
+        type: "error",
+      })
     } finally {
       setUpdatingId(null)
     }
@@ -89,8 +100,18 @@ export default function ReceptionistDashboardPage() {
           item._id === id ? { ...item, paymentStatus: "paid" } : item
         )
       )
+      toast.add({
+        title: "Fee Collected",
+        description: "Payment status updated to Paid.",
+        type: "success",
+      })
     } catch (error) {
       console.error("Failed to collect fee:", error)
+      toast.add({
+        title: "Payment Update Failed",
+        description: "Could not update payment status.",
+        type: "error",
+      })
     } finally {
       setUpdatingId(null)
     }

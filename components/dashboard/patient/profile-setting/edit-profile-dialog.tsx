@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { toast } from "@/components/ui/toast"
 import { upsertPatientProfile } from "@/lib/actions/actionsAPI"
 import type { OnlinePatientProfile } from "@/lib/api/getAPI"
 
@@ -76,6 +77,11 @@ export function EditProfileDialog({
       })
       onSaved(saved)
       onOpenChange(false)
+      toast.add({
+        title: "Profile Updated",
+        description: "Your personal and health details have been saved.",
+        type: "success",
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save profile.")
     } finally {

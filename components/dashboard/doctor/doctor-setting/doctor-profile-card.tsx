@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { toast } from "@/components/ui/toast"
 import { updateDoctorChamber } from "@/lib/actions/actionsAPI"
 import { cn } from "@/lib/utils"
 
@@ -82,10 +83,20 @@ export function DoctorProfileCard({
       await updateDoctorChamber(doctor._id, updates)
       onUpdated({ ...doctor, ...updates })
       setSuccess("Chamber profile and consultation fee updated.")
+      toast.add({
+        title: "Settings Saved",
+        description: "Chamber profile and consultation fee updated.",
+        type: "success",
+      })
     } catch (err) {
-      setError(
+      const msg =
         err instanceof Error ? err.message : "Failed to save chamber settings."
-      )
+      setError(msg)
+      toast.add({
+        title: "Save Failed",
+        description: msg,
+        type: "error",
+      })
     } finally {
       setSaving(false)
     }

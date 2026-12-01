@@ -1,13 +1,14 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import Link from "next/link"
 import { Calendar, Stethoscope } from "lucide-react"
+import Link from "next/link"
+import { useEffect, useState } from "react"
 
 import PatientQueue from "@/components/dashboard/doctor/dashboard/patient-queue"
 import DoctorStatsCards from "@/components/dashboard/doctor/dashboard/stats-cards"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { toast } from "@/components/ui/toast"
 import { updateAppointment } from "@/lib/actions/actionsAPI"
 import {
   getAllAppointments,
@@ -72,18 +73,25 @@ export default function DoctorDashboardPage() {
     setRefreshTick((n) => n + 1)
   }
 
-  const handleUpdateStatus = async (
-    id: string,
-    status: AppointmentStatus
-  ) => {
+  const handleUpdateStatus = async (id: string, status: AppointmentStatus) => {
     setUpdatingId(id)
     try {
       await updateAppointment(id, { status })
       setAppointments((prev) =>
         prev.map((item) => (item._id === id ? { ...item, status } : item))
       )
+      toast.add({
+        title: "Queue Updated",
+        description: `Appointment status changed to ${status}.`,
+        type: "success",
+      })
     } catch (error) {
       console.error("Failed to update appointment status:", error)
+      toast.add({
+        title: "Update Failed",
+        description: "Could not update appointment status.",
+        type: "error",
+      })
     } finally {
       setUpdatingId(null)
     }

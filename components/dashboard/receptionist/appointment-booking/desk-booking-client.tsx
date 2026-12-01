@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
 
 import type { DoctorChamber } from "@/components/dashboard/patient/book-appointment/book-appointment-client"
 import { SelectDate } from "@/components/dashboard/patient/book-appointment/select-date"
@@ -11,6 +12,7 @@ import {
 import type { VisitType } from "@/components/dashboard/patient/book-appointment/visit-details"
 import { DeskBookingSummary } from "@/components/dashboard/receptionist/appointment-booking/desk-booking-summary"
 import { PatientLookupForm } from "@/components/dashboard/receptionist/appointment-booking/patient-lookup-form"
+import { toast } from "@/components/ui/toast"
 import { postAppointment, postPatient } from "@/lib/actions/actionsAPI"
 import {
   getBookedTimesByDate,
@@ -40,6 +42,9 @@ function getFirstOpenDate(start: Date, closedDays: string[] = []) {
 }
 
 export function DeskBookingClient({ doctor }: { doctor: DoctorChamber }) {
+
+  const router = useRouter()
+
   const [today] = useState(() => new Date())
   const [currentMonth, setCurrentMonth] = useState(
     () => new Date(today.getFullYear(), today.getMonth(), 1)
@@ -141,7 +146,7 @@ export function DeskBookingClient({ doctor }: { doctor: DoctorChamber }) {
           gender,
         }))
 
-      await postAppointment({
+      const res = await postAppointment({
         patientId: patientProfile.authUserId || null,
         patientProfileId: patientProfile._id,
         patientName: patientProfile.name,
@@ -166,10 +171,24 @@ export function DeskBookingClient({ doctor }: { doctor: DoctorChamber }) {
         patientCode: patientProfile.patientCode,
         patientName: patientProfile.name,
       })
+
+      if (res) {
+        router.refresh()
+        toast.add({
+          title: "Serial Generated",
+          description: `${selectedSlot.token} assigned to ${patientProfile.name}.`,
+          type: "success",
+        })
+      }
     } catch (err) {
-      setError(
+      const msg =
         err instanceof Error ? err.message : "Failed to book appointment."
-      )
+      setError(msg)
+      toast.add({
+        title: "Booking Failed",
+        description: msg,
+        type: "error",
+      })
       const latestBooked = await getBookedTimesByDate(formattedDate)
       setBookedTimes(latestBooked)
     } finally {

@@ -10,6 +10,7 @@ import Prescriptions from "@/components/dashboard/patient/dashboard/prescription
 import RecentVisits from "@/components/dashboard/patient/dashboard/recent-visits"
 import { buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { toast } from "@/components/ui/toast"
 import { updateAppointmentStatus } from "@/lib/actions/actionsAPI"
 import {
   getDoctor,
@@ -103,8 +104,18 @@ export default function PatientDashboardPage() {
           item._id === id ? { ...item, status: "cancelled" } : item
         )
       )
+      toast.add({
+        title: "Appointment Cancelled",
+        description: "Your appointment has been cancelled.",
+        type: "info",
+      })
     } catch (error) {
       console.error("Failed to cancel appointment:", error)
+      toast.add({
+        title: "Cancel Failed",
+        description: "Could not cancel the appointment.",
+        type: "error",
+      })
     } finally {
       setIsCancelling(false)
     }

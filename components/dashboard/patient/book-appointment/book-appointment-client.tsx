@@ -14,6 +14,7 @@ import {
 } from "@/components/dashboard/patient/book-appointment/visit-details"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent } from "@/components/ui/card"
+import { toast } from "@/components/ui/toast"
 import { postAppointment } from "@/lib/actions/actionsAPI"
 import { getBookedTimesByDate } from "@/lib/api/getAPI"
 import { useSession } from "@/lib/auth-client"
@@ -149,10 +150,20 @@ export function BookAppointmentClient({ doctor }: { doctor: DoctorChamber }) {
       await postAppointment(appointmentData)
       setBookedTimes((prev) => [...prev, selectedSlot.time])
       setIsConfirmed(true)
+      toast.add({
+        title: "Appointment Confirmed",
+        description: `${selectedSlot.token} booked for ${formattedDate} at ${selectedSlot.time}.`,
+        type: "success",
+      })
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to book appointment."
       setBookingError(message)
+      toast.add({
+        title: "Booking Failed",
+        description: message,
+        type: "error",
+      })
       const latestBooked = await getBookedTimesByDate(formattedDate)
       setBookedTimes(latestBooked)
     }

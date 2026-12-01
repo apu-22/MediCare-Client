@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { toast } from "@/components/ui/toast"
 import { postPrescription, updateAppointment } from "@/lib/actions/actionsAPI"
 import type { Appointment, PrescriptionMedicine } from "@/lib/api/getAPI"
 import { cn } from "@/lib/utils"
@@ -122,11 +123,21 @@ export function IssuePrescription({
 
       await updateAppointment(patient._id, { status: "completed" })
       setSuccessMsg(`Prescription saved for ${patient.patientName}.`)
+      toast.add({
+        title: "Prescription Saved",
+        description: `Prescription issued for ${patient.patientName} and visit completed.`,
+        type: "success",
+      })
       onPrescriptionIssued(patient._id)
     } catch (err) {
-      setError(
+      const msg =
         err instanceof Error ? err.message : "Failed to save prescription."
-      )
+      setError(msg)
+      toast.add({
+        title: "Save Failed",
+        description: msg,
+        type: "error",
+      })
     } finally {
       setSaving(false)
     }

@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { toast } from "@/components/ui/toast"
 import { updateDoctorChamber } from "@/lib/actions/actionsAPI"
 
 interface SlotManagerCardProps {
@@ -69,8 +70,19 @@ export function SlotManagerCard({ doctor, onUpdated }: SlotManagerCardProps) {
       await updateDoctorChamber(doctor._id, { slots })
       onUpdated({ ...doctor, slots })
       setSuccess("Appointment slots saved successfully.")
+      toast.add({
+        title: "Slots Saved",
+        description: "Appointment time slots have been updated.",
+        type: "success",
+      })
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save slots.")
+      const msg = err instanceof Error ? err.message : "Failed to save slots."
+      setError(msg)
+      toast.add({
+        title: "Save Failed",
+        description: msg,
+        type: "error",
+      })
     } finally {
       setSaving(false)
     }

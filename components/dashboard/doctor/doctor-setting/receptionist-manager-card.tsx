@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { toast } from "@/components/ui/toast"
 import { assignReceptionist, removeReceptionist } from "@/lib/actions/actionsAPI"
 import type { ReceptionistUser } from "@/lib/api/getAPI"
 
@@ -46,10 +47,20 @@ export function ReceptionistManagerCard({
       )
       setEmail("")
       setSuccess(`${assigned.name} is now assigned as a Receptionist.`)
+      toast.add({
+        title: "Receptionist Assigned",
+        description: `${assigned.name} now has receptionist desk access.`,
+        type: "success",
+      })
     } catch (err) {
-      setError(
+      const msg =
         err instanceof Error ? err.message : "Failed to assign receptionist."
-      )
+      setError(msg)
+      toast.add({
+        title: "Assignment Failed",
+        description: msg,
+        type: "error",
+      })
     } finally {
       setSubmitting(false)
     }
@@ -63,10 +74,20 @@ export function ReceptionistManagerCard({
       await removeReceptionist(id)
       setReceptionists((prev) => prev.filter((r) => r._id !== id))
       setSuccess("Receptionist access removed.")
+      toast.add({
+        title: "Access Removed",
+        description: "Receptionist role has been removed.",
+        type: "info",
+      })
     } catch (err) {
-      setError(
+      const msg =
         err instanceof Error ? err.message : "Failed to remove receptionist."
-      )
+      setError(msg)
+      toast.add({
+        title: "Action Failed",
+        description: msg,
+        type: "error",
+      })
     } finally {
       setRemovingId(null)
     }

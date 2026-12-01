@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import { InConsultation } from "@/components/dashboard/doctor/consultation-prescription/in-consultation"
 import { InQueue } from "@/components/dashboard/doctor/consultation-prescription/in-queue"
 import { IssuePrescription } from "@/components/dashboard/doctor/consultation-prescription/issue-prescription"
+import { toast } from "@/components/ui/toast"
 import { updateAppointment } from "@/lib/actions/actionsAPI"
 import { getAllAppointments, type Appointment } from "@/lib/api/getAPI"
 
@@ -44,8 +45,18 @@ export default function ConsultationPrescriptionPage() {
             : item
         )
       )
+      toast.add({
+        title: "Consultation Started",
+        description: `${appointment.patientName} (${appointment.token}) is now in consultation.`,
+        type: "info",
+      })
     } catch (error) {
       console.error("Failed to start consultation:", error)
+      toast.add({
+        title: "Action Failed",
+        description: "Could not start consultation.",
+        type: "error",
+      })
     } finally {
       setUpdatingId(null)
     }
