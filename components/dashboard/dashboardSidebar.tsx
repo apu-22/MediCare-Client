@@ -54,8 +54,8 @@ const menuItemByRoles: Record<'patient' | 'doctor' | 'receptionist', MenuItem[]>
         },
         {
             id: "prescriptions",
-            name: "Prescriptions",
-            url: "/dashboard/patient/prescriptions",
+            name: "My Prescriptions",
+            url: "/dashboard/patient/my-prescriptions",
             icon: ClipboardList,
         },
         {
