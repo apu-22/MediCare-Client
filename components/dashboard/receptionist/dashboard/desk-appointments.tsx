@@ -147,10 +147,24 @@ export default function DeskAppointments({
 
       <CardContent className="p-0">
         {loading ? (
-          <div className="space-y-3 p-6">
-            <Skeleton className="h-12 w-full rounded-lg" />
-            <Skeleton className="h-12 w-full rounded-lg" />
-            <Skeleton className="h-12 w-full rounded-lg" />
+          <div className="divide-y divide-slate-100 p-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex items-center justify-between gap-4 py-3.5"
+              >
+                <div className="flex items-center gap-3">
+                  <Skeleton className="h-4 w-14" />
+                  <Skeleton className="size-9 rounded-full" />
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-3 w-24" />
+                  </div>
+                </div>
+                <Skeleton className="h-6 w-20 rounded-full" />
+                <Skeleton className="h-8 w-24 rounded-lg" />
+              </div>
+            ))}
           </div>
         ) : filteredAppointments.length === 0 ? (
           <div className="py-12 text-center text-sm text-slate-500">

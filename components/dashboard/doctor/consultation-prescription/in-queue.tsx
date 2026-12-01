@@ -38,9 +38,21 @@ export function InQueue({
       <CardContent className="space-y-2.5">
         {loading ? (
           <div className="space-y-2.5">
-            <Skeleton className="h-16 w-full rounded-xl" />
-            <Skeleton className="h-16 w-full rounded-xl" />
-            <Skeleton className="h-16 w-full rounded-xl" />
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3.5"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Skeleton className="h-5 w-16 rounded-md" />
+                    <Skeleton className="h-4 w-28" />
+                  </div>
+                  <Skeleton className="h-3 w-36" />
+                </div>
+                <Skeleton className="h-7 w-20 rounded-lg" />
+              </div>
+            ))}
           </div>
         ) : queue.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-200 py-8 text-center text-xs text-slate-500">

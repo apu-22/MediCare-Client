@@ -19,10 +19,23 @@ export function PrescriptionDetails({
   if (loading) {
     return (
       <Card className="rounded-2xl border border-slate-200/80 bg-white shadow-xs">
-        <CardContent className="space-y-4 p-6">
-          <Skeleton className="h-12 w-full rounded-lg" />
-          <Skeleton className="h-28 w-full rounded-lg" />
-          <Skeleton className="h-20 w-full rounded-lg" />
+        <CardHeader className="flex flex-row items-center gap-3 border-b border-slate-100 pb-4">
+          <Skeleton className="size-10 rounded-xl" />
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-36" />
+            <Skeleton className="h-3 w-48" />
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-5 pt-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Skeleton className="h-16 w-full rounded-xl" />
+            <Skeleton className="h-16 w-full rounded-xl" />
+          </div>
+          <div className="space-y-2.5">
+            <Skeleton className="h-3.5 w-28" />
+            <Skeleton className="h-14 w-full rounded-xl" />
+            <Skeleton className="h-14 w-full rounded-xl" />
+          </div>
         </CardContent>
       </Card>
     )

@@ -73,9 +73,28 @@ export default function ProfileSettingPage() {
 
         {loading || !userId ? (
           <Card className="rounded-2xl border border-slate-200/80 bg-white shadow-xs">
-            <CardContent className="space-y-4 p-6">
-              <Skeleton className="h-16 w-full rounded-xl" />
-              <Skeleton className="h-40 w-full rounded-xl" />
+            <CardHeader className="flex flex-row items-center justify-between gap-4 border-b border-slate-100 pb-4">
+              <div className="flex items-center gap-4">
+                <Skeleton className="size-14 rounded-full" />
+                <div className="space-y-2">
+                  <Skeleton className="h-5 w-40" />
+                  <Skeleton className="h-3.5 w-48" />
+                </div>
+              </div>
+              <Skeleton className="h-9 w-24 rounded-lg" />
+            </CardHeader>
+            <CardContent className="pt-5">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                {Array.from({ length: 9 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="space-y-2 rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5"
+                  >
+                    <Skeleton className="h-3 w-20" />
+                    <Skeleton className="h-4 w-28" />
+                  </div>
+                ))}
+              </div>
             </CardContent>
           </Card>
         ) : (

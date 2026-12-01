@@ -75,9 +75,22 @@ export default function HealthProfile({
 
       <CardContent className="space-y-4">
         {loading ? (
-          <div className="space-y-3">
-            <Skeleton className="h-12 w-full rounded-lg" />
-            <Skeleton className="h-10 w-full rounded-lg" />
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-3.5">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="space-y-1.5">
+                  <Skeleton className="h-3 w-16" />
+                  <Skeleton className="h-4 w-12" />
+                </div>
+              ))}
+            </div>
+            <div className="space-y-2 border-t border-slate-100 pt-3">
+              <Skeleton className="h-3 w-14" />
+              <div className="flex gap-2">
+                <Skeleton className="h-5 w-16 rounded-full" />
+                <Skeleton className="h-5 w-20 rounded-full" />
+              </div>
+            </div>
           </div>
         ) : !hasHealthInfo ? (
           <div className="space-y-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-4 text-center">

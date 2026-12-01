@@ -25,10 +25,18 @@ export function InConsultation({
 }: InConsultationProps) {
   if (loading) {
     return (
-      <Card className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
-        <CardContent className="space-y-4 p-6">
-          <Skeleton className="h-10 w-full rounded-lg" />
-          <Skeleton className="h-20 w-full rounded-lg" />
+      <Card className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white py-0 shadow-xs">
+        <div className="h-11 bg-slate-200/75" />
+        <CardContent className="space-y-4 p-5">
+          <div className="space-y-2">
+            <Skeleton className="h-5 w-44" />
+            <Skeleton className="h-3.5 w-64" />
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-16 w-full rounded-xl" />
+            ))}
+          </div>
         </CardContent>
       </Card>
     )
