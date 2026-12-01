@@ -4,10 +4,26 @@ import type { VisitType } from "@/components/dashboard/patient/book-appointment/
 export type AppointmentStatus =
   "confirmed" | "checked-in" | "in-consultation" | "completed" | "cancelled"
 
+export type BookingSource = "online" | "walk_in" | "phone_call"
+
+export interface PatientProfile {
+  _id: string
+  name: string
+  phone: string
+  age: number | null
+  gender: string | null
+  patientCode: string
+  authUserId: string | null
+  accountStatus: "unclaimed" | "active"
+  createdAt?: string
+}
+
 export interface Appointment {
   _id: string
   patientId: string | null
+  patientProfileId?: string
   patientName: string
+  patientPhone?: string
   doctorId: string
   doctorName: string
   date: string
@@ -17,6 +33,7 @@ export interface Appointment {
   reason: string
   location: string
   consultationFee: number
+  source?: BookingSource
   status?: AppointmentStatus
   paymentStatus?: "paid" | "unpaid"
   createdAt?: string
@@ -127,5 +144,25 @@ export async function getPrescriptions(params?: {
     return res.json()
   } catch {
     return []
+  }
+}
+
+export async function getPatientByPhone(
+  phone: string
+): Promise<PatientProfile | null> {
+  const cleanPhone = phone.trim()
+  if (!cleanPhone) return null
+
+  try {
+    const res = await fetch(
+      `${API_URL}/desk-patients/search?phone=${encodeURIComponent(cleanPhone)}`,
+      { cache: "no-store" }
+    )
+    if (!res.ok) return null
+
+    const data = await res.json()
+    return data ?? null
+  } catch {
+    return null
   }
 }

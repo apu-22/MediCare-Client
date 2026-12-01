@@ -1,9 +1,11 @@
 import type { VisitType } from "@/components/dashboard/patient/book-appointment/visit-details"
-import type { AppointmentStatus } from "@/lib/api/getAPI"
+import type { AppointmentStatus, BookingSource } from "@/lib/api/getAPI"
 
 export interface CreateAppointmentPayload {
   patientId: string | null
+  patientProfileId?: string
   patientName: string
+  patientPhone?: string
   doctorId: string
   doctorName: string
   date: string
@@ -13,6 +15,9 @@ export interface CreateAppointmentPayload {
   reason: string
   location: string
   consultationFee: number
+  source?: BookingSource
+  status?: AppointmentStatus
+  paymentStatus?: "paid" | "unpaid"
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
@@ -94,6 +99,30 @@ export async function postPrescription(payload: CreatePrescriptionPayload) {
     const errData = await res.json().catch(() => null)
     throw new Error(
       errData?.message || `Failed to save prescription (${res.status})`
+    )
+  }
+
+  return res.json()
+}
+
+export interface CreatePatientPayload {
+  name: string
+  phone: string
+  age?: string
+  gender?: string
+}
+
+export async function postPatient(payload: CreatePatientPayload) {
+  const res = await fetch(`${API_URL}/desk-patients`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  })
+
+  if (!res.ok) {
+    const errData = await res.json().catch(() => null)
+    throw new Error(
+      errData?.message || `Failed to register patient (${res.status})`
     )
   }
 
