@@ -131,7 +131,7 @@ export default function ReceptionistDashboardPage() {
             </Link>
 
             <Link
-              href="/dashboard/patient/book-appointment"
+              href="/dashboard/receptionist/appointment-booking"
               className={cn(
                 buttonVariants({ variant: "default" }),
                 "h-10 gap-1.5 rounded-lg bg-emerald-700 px-4 text-sm font-semibold text-white shadow-xs hover:bg-emerald-800"
