@@ -222,3 +222,35 @@ export async function upsertPatientProfile(payload: {
 
   return res.json()
 }
+
+export async function updatePrescription(
+  prescriptionId: string,
+  updates: {
+    chiefComplaint?: string
+    diagnosis: string
+    medicines: Array<{
+      name: string
+      dosage: string
+      duration: string
+      instructions?: string
+    }>
+    labTests?: string[]
+    advice: string
+    followUpDate?: string
+  }
+) {
+  const res = await fetch(`${API_URL}/prescriptions/${prescriptionId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(updates),
+  })
+
+  if (!res.ok) {
+    const errData = await res.json().catch(() => null)
+    throw new Error(
+      errData?.message || `Failed to update prescription (${res.status})`
+    )
+  }
+
+  return res.json()
+}

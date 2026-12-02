@@ -221,3 +221,28 @@ export async function getOnlinePatientProfile(
     return null
   }
 }
+
+export interface DoctorPatientSummary {
+  key: string
+  name: string
+  phone: string
+  age: string
+  gender: string
+  bloodGroup: string
+  allergies: string
+  patientCode: string
+  type: "Online" | "Walk-in"
+  appointments: Appointment[]
+  prescriptions: Prescription[]
+}
+
+export async function getDoctorPatients(): Promise<DoctorPatientSummary[]> {
+  try {
+    const res = await fetch(`${API_URL}/doctor/patients`, { cache: "no-store" })
+    if (!res.ok) return []
+
+    return res.json()
+  } catch {
+    return []
+  }
+}
