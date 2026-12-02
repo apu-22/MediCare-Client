@@ -45,7 +45,9 @@ export default function ReceptionistDashboardPage() {
   const [hasLoaded, setHasLoaded] = useState(false)
   const [updatingId, setUpdatingId] = useState<string | null>(null)
   const [refreshTick, setRefreshTick] = useState(0)
-  const [selectedIsoDate, setSelectedIsoDate] = useState<string>("")
+  const [selectedIsoDate, setSelectedIsoDate] = useState<string>(() =>
+    getTodayIso()
+  )
 
   useEffect(() => {
     let active = true
