@@ -53,16 +53,10 @@ const menuItemByRoles: Record<'patient' | 'doctor' | 'receptionist', MenuItem[]>
             icon: CalendarPlus,
         },
         {
-            id: "prescriptions",
-            name: "My Prescriptions",
-            url: "/dashboard/patient/my-prescriptions",
+            id: "medical-records",
+            name: "Medical Records",
+            url: "/dashboard/patient/medical-records",
             icon: ClipboardList,
-        },
-        {
-            id: "medical-history",
-            name: "Medical History",
-            url: "/dashboard/patient/medical-history",
-            icon: FileHeart,
         },
         {
             id: "profile-settings",
@@ -77,12 +71,6 @@ const menuItemByRoles: Record<'patient' | 'doctor' | 'receptionist', MenuItem[]>
             name: "Dashboard",
             url: "/dashboard/doctor",
             icon: LayoutGrid,
-        },
-        {
-            id: "manage-appointments",
-            name: "Manage Appointments",
-            url: "/dashboard/doctor/appointments",
-            icon: Calendar,
         },
         {
             id: "all-patients",
@@ -115,12 +103,6 @@ const menuItemByRoles: Record<'patient' | 'doctor' | 'receptionist', MenuItem[]>
             name: "Dashboard",
             url: "/dashboard/receptionist",
             icon: LayoutGrid,
-        },
-        {
-            id: "patient-registration",
-            name: "Patient Registration",
-            url: "/dashboard/receptionist/patient-registration",
-            icon: UserPlus,
         },
         {
             id: "appointment-booking",
