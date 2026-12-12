@@ -7,7 +7,12 @@ import { HealthProfileTab } from "@/components/dashboard/patient/medical-records
 import { LabReportsTab } from "@/components/dashboard/patient/medical-records/lab-reports-tab"
 import { PrescriptionsTab } from "@/components/dashboard/patient/medical-records/prescriptions-tab"
 import { Badge } from "@/components/ui/badge"
-import { getPrescriptions, type Prescription } from "@/lib/api/getAPI"
+import {
+  getOnlinePatientProfile,
+  getPrescriptions,
+  type OnlinePatientProfile,
+  type Prescription,
+} from "@/lib/api/getAPI"
 import { useSession } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
@@ -19,6 +24,7 @@ export default function MedicalRecordsPage() {
 
   const [activeTab, setActiveTab] = useState<RecordTab>("prescriptions")
   const [prescriptions, setPrescriptions] = useState<Prescription[]>([])
+  const [profile, setProfile] = useState<OnlinePatientProfile | null>(null)
   const [selectedPrescription, setSelectedPrescription] =
     useState<Prescription | null>(null)
   const [loadedPatientId, setLoadedPatientId] = useState<string | null>(null)
@@ -27,10 +33,14 @@ export default function MedicalRecordsPage() {
     if (!patientId) return
 
     let active = true
-    getPrescriptions({ patientId }).then((data) => {
+    Promise.all([
+      getPrescriptions({ patientId }),
+      getOnlinePatientProfile(patientId),
+    ]).then(([rxData, profileData]) => {
       if (active) {
-        setPrescriptions(data)
-        setSelectedPrescription(data[0] ?? null)
+        setPrescriptions(rxData)
+        setProfile(profileData)
+        setSelectedPrescription(rxData[0] ?? null)
         setLoadedPatientId(patientId)
       }
     })
@@ -127,7 +137,13 @@ export default function MedicalRecordsPage() {
 
         {activeTab === "lab-reports" && <LabReportsTab />}
 
-        {activeTab === "health-profile" && <HealthProfileTab />}
+        {activeTab === "health-profile" && (
+          <HealthProfileTab
+            profile={profile}
+            prescriptions={prescriptions}
+            loading={loading}
+          />
+        )}
       </div>
     </div>
   )
