@@ -16,7 +16,10 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent } from "@/components/ui/card"
 import { toast } from "@/components/ui/toast"
 import { postAppointment } from "@/lib/actions/actionsAPI"
-import { getBookedTimesByDate } from "@/lib/api/getAPI"
+import {
+  getBookedTimesByDate,
+  getPatientAppointments,
+} from "@/lib/api/getAPI"
 import { useSession } from "@/lib/auth-client"
 
 export interface DoctorSlot {
@@ -110,12 +113,30 @@ export function BookAppointmentClient({ doctor }: { doctor: DoctorChamber }) {
     }
   }, [formattedDate])
 
+  useEffect(() => {
+    if (!session?.user?.id) return
+    let active = true
+    getPatientAppointments(session.user.id).then((appointments) => {
+      if (!active) return
+      const hasPreviousVisit = appointments.some(
+        (appt) => appt.status !== "cancelled"
+      )
+      setVisitType(hasPreviousVisit ? "follow-up" : "new")
+    })
+    return () => {
+      active = false
+    }
+  }, [session?.user?.id])
+
+  const consultationFee = visitType === "new" ? 500 : 300
+
   const slots: TimeSlot[] = doctor.slots.map((slot) => ({
     ...slot,
     booked: bookedTimes.includes(slot.time),
   }))
 
   const handleSelectDate = (date: Date) => {
+    if (isConfirmed) setVisitType("follow-up")
     setSelectedDate(date)
     setSelectedSlot(null)
     setIsConfirmed(false)
@@ -123,6 +144,7 @@ export function BookAppointmentClient({ doctor }: { doctor: DoctorChamber }) {
   }
 
   const handleSelectSlot = (slot: TimeSlot) => {
+    if (isConfirmed) setVisitType("follow-up")
     setSelectedSlot(slot)
     setIsConfirmed(false)
     setBookingError(null)
@@ -143,7 +165,7 @@ export function BookAppointmentClient({ doctor }: { doctor: DoctorChamber }) {
       visitType,
       reason,
       location: `${doctor.chamberName}, ${doctor.chamberAddress}`,
-      consultationFee: doctor.consultationFee,
+      consultationFee,
     }
 
     try {
@@ -248,7 +270,6 @@ export function BookAppointmentClient({ doctor }: { doctor: DoctorChamber }) {
 
             <VisitDetails
               visitType={visitType}
-              onVisitTypeChange={setVisitType}
               reason={reason}
               onReasonChange={setReason}
             />
@@ -266,7 +287,7 @@ export function BookAppointmentClient({ doctor }: { doctor: DoctorChamber }) {
               timeLabel={selectedSlot?.time ?? null}
               tokenLabel={selectedSlot?.token ?? null}
               location={`${doctor.chamberName}, ${doctor.chamberAddress}`}
-              consultationFee={`৳${doctor.consultationFee}`}
+              consultationFee={`৳${consultationFee}`}
               isConfirmed={isConfirmed}
               handleBookAppointment={handleBookAppointment}
             />

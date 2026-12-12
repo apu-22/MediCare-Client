@@ -9,7 +9,6 @@ export type VisitType = "new" | "follow-up"
 
 interface VisitDetailsProps {
   visitType: VisitType
-  onVisitTypeChange: (type: VisitType) => void
   reason: string
   onReasonChange: (reason: string) => void
 }
@@ -18,22 +17,24 @@ const VISIT_OPTIONS: Array<{
   value: VisitType
   title: string
   description: string
+  feeLabel: string
 }> = [
   {
     value: "new",
     title: "New visit",
-    description: "First time or a new concern",
+    description: "First time booking · ৳500",
+    feeLabel: "৳500",
   },
   {
     value: "follow-up",
     title: "Follow-up",
-    description: "Within 30 days of a visit",
+    description: "Returning patient · ৳300",
+    feeLabel: "৳300",
   },
 ]
 
 export function VisitDetails({
   visitType,
-  onVisitTypeChange,
   reason,
   onReasonChange,
 }: VisitDetailsProps) {
@@ -51,24 +52,27 @@ export function VisitDetails({
             const isSelected = visitType === option.value
 
             return (
-              <button
+              <div
                 key={option.value}
-                type="button"
-                onClick={() => onVisitTypeChange(option.value)}
                 className={cn(
                   "flex flex-col items-start rounded-lg border px-4 py-3 text-left transition-colors",
                   isSelected
                     ? "border-[#005c8a] bg-sky-50/60 ring-1 ring-[#005c8a]/30"
-                    : "border-slate-200 bg-white hover:border-slate-300"
+                    : "border-slate-200 bg-slate-50/60 opacity-60"
                 )}
               >
-                <span className="text-sm font-semibold text-slate-900">
-                  {option.title}
-                </span>
+                <div className="flex w-full items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-slate-900">
+                    {option.title}
+                  </span>
+                  <span className="text-xs font-semibold text-[#005c8a]">
+                    {option.feeLabel}
+                  </span>
+                </div>
                 <span className="mt-0.5 text-xs text-slate-500">
                   {option.description}
                 </span>
-              </button>
+              </div>
             )
           })}
         </div>
