@@ -45,7 +45,9 @@ export default function DoctorDashboardPage() {
   const [hasLoaded, setHasLoaded] = useState(false)
   const [updatingId, setUpdatingId] = useState<string | null>(null)
   const [refreshTick, setRefreshTick] = useState(0)
-  const [selectedIsoDate, setSelectedIsoDate] = useState<string>("")
+  const [selectedIsoDate, setSelectedIsoDate] = useState<string>(() =>
+    getTodayIso()
+  )
 
   useEffect(() => {
     let active = true
@@ -112,17 +114,6 @@ export default function DoctorDashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href="/dashboard/receptionist"
-              className={cn(
-                buttonVariants({ variant: "outline" }),
-                "h-10 gap-1.5 rounded-lg border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 hover:text-slate-900"
-              )}
-            >
-              <Calendar className="size-4 text-teal-700" aria-hidden="true" />
-              <span>Reception Desk</span>
-            </Link>
-
             <Button
               type="button"
               disabled={!nextWaiting || updatingId === nextWaiting?._id}
