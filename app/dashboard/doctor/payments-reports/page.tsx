@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
   FadeIn,
+  ScrollReveal,
   StaggerContainer,
   StaggerItem,
 } from "@/components/ui/motion-primitives"
@@ -165,9 +166,9 @@ export default function DoctorPaymentsReportsPage() {
 
   return (
     <div className="min-h-[calc(100svh-4rem)] w-full bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="mx-auto max-w-7xl space-y-8">
         {/* Header & Export Actions */}
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <FadeIn className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <p className="text-xs font-medium text-slate-500">
               Chamber Financial Overview
@@ -197,9 +198,9 @@ export default function DoctorPaymentsReportsPage() {
               <span>Print Report</span>
             </Button>
           </div>
-        </div>
+        </FadeIn>
 
-        <StaggerContainer className="space-y-6">
+        <StaggerContainer className="space-y-8 sm:space-y-10">
           {/* Date Filter Bar */}
           <StaggerItem>
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-xs print:hidden">
@@ -286,22 +287,22 @@ export default function DoctorPaymentsReportsPage() {
           />
         </StaggerItem>
 
-        <StaggerItem>
+        <ScrollReveal>
           <MonthlyRevenueChart
             key={hasLoaded ? "chart-loaded" : "chart-loading"}
             appointments={appointments}
             loading={!hasLoaded}
           />
-        </StaggerItem>
+        </ScrollReveal>
 
-        <StaggerItem>
+        <ScrollReveal>
           <RevenueBreakdown
             appointments={visibleAppointments}
             loading={!hasLoaded}
           />
-        </StaggerItem>
+        </ScrollReveal>
 
-        <StaggerItem>
+        <ScrollReveal>
           <PaymentLedgerTable
             appointments={visibleAppointments}
             loading={!hasLoaded}
@@ -310,7 +311,7 @@ export default function DoctorPaymentsReportsPage() {
             onViewReceipt={(appt) => setReceiptAppt(appt)}
             onRefresh={() => setRefreshTick((n) => n + 1)}
           />
-        </StaggerItem>
+        </ScrollReveal>
         </StaggerContainer>
 
         <InvoiceReceiptDialog
