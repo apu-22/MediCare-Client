@@ -40,6 +40,43 @@ function getTodayIso() {
   return `${y}-${m}-${d}`
 }
 
+function getCurrentYearMonth() {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`
+}
+
+function formatMonthLabel(yearMonth: string) {
+  if (!/^\d{4}-\d{2}$/.test(yearMonth)) return yearMonth
+  const [y, m] = yearMonth.split("-").map(Number)
+  return new Date(y, m - 1, 1).toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  })
+}
+
+function getMonthOptions(appointments: Appointment[]) {
+  const keys = new Set<string>()
+  const now = new Date()
+
+  // Include 12 months back through 2 months ahead
+  for (let offset = -12; offset <= 2; offset++) {
+    const d = new Date(now.getFullYear(), now.getMonth() + offset, 1)
+    keys.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`)
+  }
+
+  // Also include any months present in appointments
+  for (const appt of appointments) {
+    const d = new Date(appt.date)
+    if (!Number.isNaN(d.getTime())) {
+      keys.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`)
+    }
+  }
+
+  return Array.from(keys)
+    .sort((a, b) => b.localeCompare(a))
+    .map((key) => ({ value: key, label: formatMonthLabel(key) }))
+}
+
 function escapeCsvCell(value: string | number | undefined) {
   const str = String(value ?? "")
   if (str.includes(",") || str.includes('"') || str.includes("\n")) {
@@ -54,6 +91,9 @@ export default function DoctorPaymentsReportsPage() {
   const [updatingId, setUpdatingId] = useState<string | null>(null)
   const [refreshTick, setRefreshTick] = useState(0)
   const [selectedIsoDate, setSelectedIsoDate] = useState<string>("")
+  const [selectedMonth, setSelectedMonth] = useState<string>(() =>
+    getCurrentYearMonth()
+  )
   const [filterMode, setFilterMode] = useState<"all" | "month" | "date">("month")
   const [receiptAppt, setReceiptAppt] = useState<Appointment | null>(null)
 
@@ -70,16 +110,17 @@ export default function DoctorPaymentsReportsPage() {
     }
   }, [refreshTick])
 
+  const monthOptions = getMonthOptions(appointments)
   const formattedFilterDate = formatInputDate(selectedIsoDate)
   const visibleAppointments =
     filterMode === "month"
       ? appointments.filter((item) => {
           const d = new Date(item.date)
-          const now = new Date()
+          const [targetYear, targetMonth] = selectedMonth.split("-").map(Number)
           return (
             !Number.isNaN(d.getTime()) &&
-            d.getFullYear() === now.getFullYear() &&
-            d.getMonth() === now.getMonth()
+            d.getFullYear() === targetYear &&
+            d.getMonth() + 1 === targetMonth
           )
         })
       : filterMode === "date" && formattedFilterDate
@@ -208,7 +249,7 @@ export default function DoctorPaymentsReportsPage() {
             <Calendar className="size-4 text-teal-700" aria-hidden="true" />
             <span>
               {filterMode === "month"
-                ? "Showing payments for this month"
+                ? `Showing payments for ${formatMonthLabel(selectedMonth)}`
                 : filterMode === "date" && formattedFilterDate
                   ? `Showing payments for ${formattedFilterDate}`
                   : "Showing payments for all dates"}
@@ -232,22 +273,27 @@ export default function DoctorPaymentsReportsPage() {
             >
               All Dates
             </Button>
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => {
-                setFilterMode("month")
+            <select
+              value={selectedMonth}
+              onChange={(e) => {
+                setSelectedMonth(e.target.value)
                 setSelectedIsoDate("")
+                setFilterMode("month")
               }}
+              aria-label="Filter payments by month"
               className={cn(
-                "h-8 cursor-pointer rounded-lg px-3 text-xs font-semibold",
+                "h-8 cursor-pointer rounded-lg border px-2.5 text-xs font-semibold outline-none focus-visible:border-teal-700 focus-visible:ring-2 focus-visible:ring-teal-700/20",
                 filterMode === "month"
-                  ? "bg-teal-700 text-white hover:bg-teal-800"
-                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  ? "border-teal-700 bg-teal-50 text-teal-800"
+                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
               )}
             >
-              This Month
-            </Button>
+              {monthOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
             <Button
               type="button"
               size="sm"
@@ -292,6 +338,7 @@ export default function DoctorPaymentsReportsPage() {
             key={hasLoaded ? "chart-loaded" : "chart-loading"}
             appointments={appointments}
             loading={!hasLoaded}
+            anchorMonth={filterMode === "month" ? selectedMonth : undefined}
           />
         </ScrollReveal>
 

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils"
 interface MonthlyRevenueChartProps {
   appointments: Appointment[]
   loading: boolean
+  anchorMonth?: string
 }
 
 interface MonthPoint {
@@ -21,15 +22,27 @@ interface MonthPoint {
   changePct: number | null
 }
 
-function getLastSixMonths(): Array<{
+function getSixMonthsEndingAt(anchorMonth?: string): Array<{
   key: string
   label: string
   fullLabel: string
 }> {
-  const now = new Date()
+  let endYear: number
+  let endMonthIndex: number
+
+  if (anchorMonth && /^\d{4}-\d{2}$/.test(anchorMonth)) {
+    const [y, m] = anchorMonth.split("-").map(Number)
+    endYear = y
+    endMonthIndex = m - 1
+  } else {
+    const now = new Date()
+    endYear = now.getFullYear()
+    endMonthIndex = now.getMonth()
+  }
+
   const months: Array<{ key: string; label: string; fullLabel: string }> = []
   for (let i = 5; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
+    const d = new Date(endYear, endMonthIndex - i, 1)
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`
     const label = d.toLocaleDateString("en-US", { month: "short" })
     const fullLabel = d.toLocaleDateString("en-US", { month: "long" })
@@ -55,9 +68,10 @@ function buildSmoothPath(points: Array<{ x: number; y: number }>) {
 export default function MonthlyRevenueChart({
   appointments,
   loading,
+  anchorMonth,
 }: MonthlyRevenueChartProps) {
   const monthSeries = useMemo<MonthPoint[]>(() => {
-    const buckets = getLastSixMonths()
+    const buckets = getSixMonthsEndingAt(anchorMonth)
     const map = new Map<string, { collected: number; pending: number }>(
       buckets.map((b) => [b.key, { collected: 0, pending: 0 }])
     )
@@ -97,7 +111,7 @@ export default function MonthlyRevenueChart({
         changePct,
       }
     })
-  }, [appointments])
+  }, [appointments, anchorMonth])
 
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
   const activeIdx = hoveredIdx ?? monthSeries.length - 1
