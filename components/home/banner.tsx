@@ -1,135 +1,166 @@
-import Image from "next/image"
-import Link from "next/link"
-import { BadgeCheck, Calendar } from "lucide-react"
+"use client"
 
-import { buttonVariants } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
+import { BannerSlider, type BannerSlide } from "@/components/home/banner-slider"
+import { useSession } from "@/lib/auth-client"
 
-const HIGHLIGHTS = [
-  {
-    value: "10+ Yrs",
-    label: "Clinical Experience",
-    accent: "text-[#005c8a]",
-  },
-  {
-    value: "Instant",
-    label: "SMS Token Sync",
-    accent: "text-emerald-600",
-  },
-  {
-    value: "Zero",
-    label: "Waiting Line Queue",
-    accent: "text-[#005c8a]",
-  },
-]
+type UserRole = "patient" | "doctor" | "receptionist"
+
+const ROLE_SLIDES: Record<UserRole, BannerSlide[]> = {
+  patient: [
+    {
+      badge: "Smart Chamber Booking",
+      title: "Your Health,",
+      highlight: "Our Priority.",
+      description:
+        "Book your chamber consultation in seconds, get your live queue token, and skip waiting-room chaos.",
+      image: "/images/patients/photo-1758691462666-6470b740f544.avif",
+      primaryCta: {
+        label: "Book Appointment",
+        href: "/dashboard/patient/book-appointment",
+      },
+      secondaryCta: { label: "My Dashboard", href: "/dashboard/patient" },
+      features: ["Instant Token", "Live Queue Sync", "Digital Prescriptions"],
+    },
+    {
+      badge: "Digital Medical Records",
+      title: "Prescriptions,",
+      highlight: "Always Accessible.",
+      description:
+        "Review doctor advice, lab tests, and past visit summaries anytime from your personal patient portal.",
+      image: "/images/patients/premium_photo-1661687556942-d3ee92079fb8.avif",
+      primaryCta: {
+        label: "Medical Records",
+        href: "/dashboard/patient/medical-records",
+      },
+      secondaryCta: {
+        label: "Book Appointment",
+        href: "/dashboard/patient/book-appointment",
+      },
+      features: ["Verified Rx", "Visit History", "24/7 Portal Access"],
+    },
+    {
+      badge: "Personal Health Profile",
+      title: "Care Tailored",
+      highlight: "To You.",
+      description:
+        "Keep your vitals, allergies, and contact details updated so every consultation starts smoothly.",
+      image: "/images/patients/premium_photo-1726812106393-b0a2f262f9ac.avif",
+      primaryCta: {
+        label: "Update Profile",
+        href: "/dashboard/patient/profile&setting",
+      },
+      secondaryCta: { label: "My Dashboard", href: "/dashboard/patient" },
+      features: ["10+ Yrs Experience", "Board Certified", "Zero Waiting Line"],
+    },
+  ],
+  doctor: [
+    {
+      badge: "Doctor Clinical Console",
+      title: "Focus on Care,",
+      highlight: "Not Paperwork.",
+      description:
+        "Monitor your live patient queue, call the next waiting token, and manage daily consultations effortlessly.",
+      image: "/images/doctor/photo-1532938911079-1b06ac7ceec7.avif",
+      primaryCta: { label: "Doctor Dashboard", href: "/dashboard/doctor" },
+      secondaryCta: {
+        label: "Consultation & Rx",
+        href: "/dashboard/doctor/consultation-prescription",
+      },
+      features: ["Live Queue Control", "1-Click Call Next", "Smart Scheduling"],
+    },
+    {
+      badge: "Digital Prescription Suite",
+      title: "Issue & Edit Rx",
+      highlight: "In Seconds.",
+      description:
+        "Write structured prescriptions with dosage, lab tests, and follow-up dates directly during consultation.",
+      image: "/images/doctor/photo-1758691462071-757bca955439.avif",
+      primaryCta: {
+        label: "Start Consultation",
+        href: "/dashboard/doctor/consultation-prescription",
+      },
+      secondaryCta: {
+        label: "All Patients",
+        href: "/dashboard/doctor/patients",
+      },
+      features: ["Digital Rx", "Full Visit History", "Follow-up Tracking"],
+    },
+    {
+      badge: "Chamber & Revenue Analytics",
+      title: "Complete Chamber",
+      highlight: "Oversight.",
+      description:
+        "Track monthly consultation revenue, manage time slots, and coordinate receptionists from one place.",
+      image: "/images/doctor/photo-1758691462126-2ee47c8bf9e7.avif",
+      primaryCta: {
+        label: "Payments & Reports",
+        href: "/dashboard/doctor/payments-reports",
+      },
+      secondaryCta: {
+        label: "Chamber Settings",
+        href: "/dashboard/doctor/doctor-setting",
+      },
+      features: ["Revenue Reports", "Slot Management", "Staff Control"],
+    },
+  ],
+  receptionist: [
+    {
+      badge: "Front Desk Operations",
+      title: "Smooth Desk,",
+      highlight: "Happy Patients.",
+      description:
+        "Manage walk-in and phone bookings, check-in arriving patients, and keep the chamber queue flowing.",
+      image: "/images/receptionist/photo-1581982231900-6a1a46b744c9.avif",
+      primaryCta: { label: "Desk Dashboard", href: "/dashboard/receptionist" },
+      secondaryCta: {
+        label: "Check-in & Queue",
+        href: "/dashboard/receptionist/check-in-queue",
+      },
+      features: ["Walk-in Booking", "Live Check-in", "Token Sync"],
+    },
+    {
+      badge: "Walk-in & Phone Booking",
+      title: "Register & Book",
+      highlight: "Instantly.",
+      description:
+        "Look up returning patients by phone number or register new walk-ins with instant slot assignment.",
+      image: "/images/receptionist/photo-1691934310598-27528df21f9c.avif",
+      primaryCta: {
+        label: "Book for Patient",
+        href: "/dashboard/receptionist/appointment-booking",
+      },
+      secondaryCta: { label: "Desk Dashboard", href: "/dashboard/receptionist" },
+      features: ["Phone Lookup", "Instant Token", "Zero Double Booking"],
+    },
+    {
+      badge: "Billing & Invoice Desk",
+      title: "Fast Billing,",
+      highlight: "Clear Records.",
+      description:
+        "Collect consultation fees, update payment statuses, and print clean patient receipts in one click.",
+      image:
+        "/images/receptionist/premium_photo-1661955607472-07eff10dafa1.avif",
+      primaryCta: {
+        label: "Billing & Invoice",
+        href: "/dashboard/receptionist/billing-invoice",
+      },
+      secondaryCta: {
+        label: "Check-in & Queue",
+        href: "/dashboard/receptionist/check-in-queue",
+      },
+      features: ["Fee Collection", "Printable Receipts", "Daily Summary"],
+    },
+  ],
+}
 
 export default function BannerPage() {
+  const { data: session } = useSession()
+  const role = (session?.user?.role as UserRole) || "patient"
+  const slides = ROLE_SLIDES[role] ?? ROLE_SLIDES.patient
+
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-slate-50/80 via-white to-white py-14 sm:py-18 lg:py-22">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
-        {/* Left Column: Copy, CTAs & Highlights */}
-        <div className="max-w-xl">
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#edf1ff] px-3.5 py-1.5 text-xs font-semibold tracking-wider text-[#005c8a] uppercase">
-            <span
-              className="size-2 rounded-full bg-emerald-600"
-              aria-hidden="true"
-            />
-            <span>Smart Chamber Dispatch &amp; Records</span>
-          </div>
-
-          <h1 className="mt-6 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-[3.25rem] lg:leading-[1.12]">
-            Your Health,{" "}
-            <span className="block text-[#005c8a]">Our Priority.</span>
-          </h1>
-
-          <p className="mt-5 text-base leading-relaxed text-slate-600 sm:text-lg">
-            Experience attentive, personal care without the waiting-room chaos.
-            Book your chamber consultation, track your live queue token, and
-            access digital prescription records effortlessly.
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3.5">
-            <Link
-              href="/book-appointment"
-              className={cn(
-                buttonVariants({ variant: "default" }),
-                "h-11 gap-2 rounded-lg bg-[#005c8a] px-6 text-sm font-medium text-white shadow-sm hover:bg-[#004a70]"
-              )}
-            >
-              <Calendar className="size-4" aria-hidden="true" />
-              <span>Book an Appointment</span>
-            </Link>
-
-          </div>
-
-          <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-slate-200/80 pt-8">
-            {HIGHLIGHTS.map(({ value, label, accent }) => (
-              <div key={label} className="flex flex-col">
-                <dt className="text-xs font-medium text-slate-500">{label}</dt>
-                <dd
-                  className={cn(
-                    "order-first text-xl font-bold tracking-tight sm:text-2xl",
-                    accent
-                  )}
-                >
-                  {value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        {/* Right Column: Banner Visual & Live Status Overlays */}
-        <div className="relative">
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 shadow-xl shadow-slate-900/5 lg:aspect-[5/4]">
-            <Image
-              src="/images/banner.webp"
-              alt="Doctor consulting with a patient in a personal medical chamber"
-              fill
-              fetchPriority="high"
-              loading="eager"
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover"
-            />
-
-            {/* Top-left live status pill */}
-            <div className="absolute top-4 left-4 z-10 inline-flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-medium shadow-md ring-1 ring-slate-900/5 backdrop-blur-sm">
-              <span
-                className="size-2 rounded-full bg-emerald-600"
-                aria-hidden="true"
-              />
-              <span className="text-slate-700">Chamber Open Today</span>
-              <span className="text-slate-300" aria-hidden="true">
-                &bull;
-              </span>
-              <span className="font-semibold text-[#005c8a]">
-                Token #14 Active
-              </span>
-            </div>
-
-            {/* Bottom rating & certification card */}
-            <div className="absolute inset-x-4 bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white/95 p-3.5 shadow-lg ring-1 ring-slate-900/5 backdrop-blur-sm sm:p-4">
-              <div className="flex items-center gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-sky-50 text-[#005c8a]">
-                  <BadgeCheck className="size-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-sm font-bold text-slate-900">
-                    4.9 / 5.0 Rating
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    2,500+ Verified Patient Consultations
-                  </p>
-                </div>
-              </div>
-
-              <span className="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
-                100% Board Certified
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
+    <section className="relative w-full overflow-hidden bg-slate-950">
+      <BannerSlider roleKey={role} slides={slides} />
     </section>
   )
 }
