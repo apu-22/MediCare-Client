@@ -145,20 +145,6 @@ export default function ReceptionistDashboardPage() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
-              href="/dashboard/receptionist/patient-registration"
-              className={cn(
-                buttonVariants({ variant: "outline" }),
-                "h-10 gap-1.5 rounded-lg border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 hover:text-slate-900"
-              )}
-            >
-              <UserPlus
-                className="size-4 text-emerald-700"
-                aria-hidden="true"
-              />
-              <span>Register Patient</span>
-            </Link>
-
-            <Link
               href="/dashboard/receptionist/appointment-booking"
               className={cn(
                 buttonVariants({ variant: "default" }),
