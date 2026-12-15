@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Calendar, CalendarPlus, UserPlus } from "lucide-react"
+import { Calendar, CalendarPlus } from "lucide-react"
 
 import DeskAppointments from "@/components/dashboard/receptionist/dashboard/desk-appointments"
 import ReceptionistStatsCards from "@/components/dashboard/receptionist/dashboard/stats-cards"
