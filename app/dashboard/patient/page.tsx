@@ -30,12 +30,12 @@ import { cn } from "@/lib/utils"
 const HELP_ACTIONS = [
   {
     label: "Request a refill",
-    href: "/dashboard/patient/prescriptions",
+    href: "/dashboard/patient/medical-records",
     icon: RefreshCw,
   },
   {
     label: "Upload a report",
-    href: "/dashboard/patient/medical-history",
+    href: "/dashboard/patient/medical-records",
     icon: FileUp,
   },
   {

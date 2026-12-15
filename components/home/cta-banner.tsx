@@ -1,10 +1,36 @@
+"use client"
+
 import Link from "next/link"
-import { Calendar, Phone } from "lucide-react"
+import { Calendar, Phone, Stethoscope } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
+import { useSession } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
+const ROLE_CTA = {
+  doctor: {
+    label: "Open Doctor Console",
+    href: "/dashboard/doctor",
+    icon: Stethoscope,
+  },
+  receptionist: {
+    label: "Book Desk Appointment",
+    href: "/dashboard/receptionist/appointment-booking",
+    icon: Calendar,
+  },
+  patient: {
+    label: "Book Chamber Appointment Now",
+    href: "/dashboard/patient/book-appointment",
+    icon: Calendar,
+  },
+} as const
+
 export default function CtaBanner() {
+  const { data: session } = useSession()
+  const role = (session?.user?.role as keyof typeof ROLE_CTA) || "patient"
+  const cta = ROLE_CTA[role] ?? ROLE_CTA.patient
+  const CtaIcon = cta.icon
+
   return (
     <section className="bg-white py-14 sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -35,14 +61,14 @@ export default function CtaBanner() {
 
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
               <Link
-                href="/book-appointment"
+                href={cta.href}
                 className={cn(
                   buttonVariants({ variant: "default" }),
                   "h-11 gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-[#005c8a] shadow-xs hover:bg-sky-50"
                 )}
               >
-                <Calendar className="size-4" aria-hidden="true" />
-                <span>Book Chamber Appointment Now</span>
+                <CtaIcon className="size-4" aria-hidden="true" />
+                <span>{cta.label}</span>
               </Link>
 
               <a

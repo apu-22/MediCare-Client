@@ -30,7 +30,7 @@ export default function Prescriptions() {
           Prescriptions
         </CardTitle>
         <Link
-          href="/dashboard/patient/prescriptions"
+          href="/dashboard/patient/medical-records"
           className="text-xs font-semibold text-[#005c8a] hover:underline"
         >
           View all

@@ -4,7 +4,7 @@ import { useRef } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Menu, Siren, UserPlus } from "lucide-react"
+import { Menu, UserPlus } from "lucide-react"
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
