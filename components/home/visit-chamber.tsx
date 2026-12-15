@@ -46,7 +46,10 @@ export default function VisitChamber() {
   const closedLabel = chamber.closedDays.join(", ")
 
   return (
-    <section className="bg-[#f8fafc] py-16 sm:py-20">
+    <section
+      id="visit-chamber"
+      className="scroll-mt-16 bg-[#f8fafc] py-16 sm:py-20"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div>
           <p className="text-xs font-semibold tracking-wider text-[#005c8a] uppercase">

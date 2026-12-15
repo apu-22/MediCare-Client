@@ -46,11 +46,20 @@ export default function NavbarPage() {
           },
           { href: "/dashboard/doctor/doctor-setting", label: "Settings" },
         ]
-      : [
-          { href: "/contact", label: "Contact" },
-          { href: dashboardHref, label: "Dashboard" },
-          { href: bookAppointmentHref, label: "Book Appointment" },
-        ]
+      : user?.role === "receptionist"
+        ? [
+            { href: dashboardHref, label: "Dashboard" },
+            {
+              href: "/dashboard/receptionist/check-in-queue",
+              label: "Check-in & Queue",
+            },
+            { href: bookAppointmentHref, label: "Book Appointment" },
+          ]
+        : [
+            { href: "/#visit-chamber", label: "Contact" },
+            { href: dashboardHref, label: "Dashboard" },
+            { href: bookAppointmentHref, label: "Book Appointment" },
+          ]
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-sm">
