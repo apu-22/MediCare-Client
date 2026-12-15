@@ -12,6 +12,11 @@ import {
 import type { VisitType } from "@/components/dashboard/patient/book-appointment/visit-details"
 import { DeskBookingSummary } from "@/components/dashboard/receptionist/appointment-booking/desk-booking-summary"
 import { PatientLookupForm } from "@/components/dashboard/receptionist/appointment-booking/patient-lookup-form"
+import {
+  FadeIn,
+  StaggerContainer,
+  StaggerItem,
+} from "@/components/ui/motion-primitives"
 import { toast } from "@/components/ui/toast"
 import { postAppointment, postPatient } from "@/lib/actions/actionsAPI"
 import {
@@ -212,7 +217,7 @@ export function DeskBookingClient({ doctor }: { doctor: DoctorChamber }) {
   return (
     <div className="min-h-[calc(100svh-4rem)] w-full bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-6xl space-y-6">
-        <div>
+        <FadeIn>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Desk Appointment Booking
           </h1>
@@ -220,56 +225,62 @@ export function DeskBookingClient({ doctor }: { doctor: DoctorChamber }) {
             Search by patient phone number to book a walk-in or phone-call
             appointment.
           </p>
-        </div>
+        </FadeIn>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-8">
-            <PatientLookupForm
-              phone={phone}
-              onPhoneChange={handlePhoneChange}
-              onLookupPhone={handleLookupPhone}
-              isSearching={isSearching}
-              hasSearched={hasSearched}
-              foundPatient={foundPatient}
-              name={name}
-              onNameChange={setName}
-              age={age}
-              onAgeChange={setAge}
-              gender={gender}
-              onGenderChange={setGender}
-              source={source}
-              onSourceChange={setSource}
-              visitType={visitType}
-              onVisitTypeChange={setVisitType}
-              reason={reason}
-              onReasonChange={setReason}
-              checkInNow={checkInNow}
-              onCheckInNowChange={setCheckInNow}
-              paymentStatus={paymentStatus}
-              onPaymentStatusChange={setPaymentStatus}
-            />
+          <StaggerContainer className="space-y-6 lg:col-span-8">
+            <StaggerItem>
+              <PatientLookupForm
+                phone={phone}
+                onPhoneChange={handlePhoneChange}
+                onLookupPhone={handleLookupPhone}
+                isSearching={isSearching}
+                hasSearched={hasSearched}
+                foundPatient={foundPatient}
+                name={name}
+                onNameChange={setName}
+                age={age}
+                onAgeChange={setAge}
+                gender={gender}
+                onGenderChange={setGender}
+                source={source}
+                onSourceChange={setSource}
+                visitType={visitType}
+                onVisitTypeChange={setVisitType}
+                reason={reason}
+                onReasonChange={setReason}
+                checkInNow={checkInNow}
+                onCheckInNowChange={setCheckInNow}
+                paymentStatus={paymentStatus}
+                onPaymentStatusChange={setPaymentStatus}
+              />
+            </StaggerItem>
 
-            <SelectDate
-              currentMonth={currentMonth}
-              onMonthChange={setCurrentMonth}
-              selectedDate={selectedDate}
-              onSelectDate={(date) => {
-                setSelectedDate(date)
-                setSelectedSlot(null)
-              }}
-              today={today}
-              closedDays={doctor.closedDays}
-            />
+            <StaggerItem>
+              <SelectDate
+                currentMonth={currentMonth}
+                onMonthChange={setCurrentMonth}
+                selectedDate={selectedDate}
+                onSelectDate={(date) => {
+                  setSelectedDate(date)
+                  setSelectedSlot(null)
+                }}
+                today={today}
+                closedDays={doctor.closedDays}
+              />
+            </StaggerItem>
 
-            <SelectTimeSlot
-              slots={slots}
-              selectedSlotId={selectedSlot?.id ?? null}
-              onSelectSlot={setSelectedSlot}
-              formattedDate={formattedDate}
-            />
-          </div>
+            <StaggerItem>
+              <SelectTimeSlot
+                slots={slots}
+                selectedSlotId={selectedSlot?.id ?? null}
+                onSelectSlot={setSelectedSlot}
+                formattedDate={formattedDate}
+              />
+            </StaggerItem>
+          </StaggerContainer>
 
-          <div className="lg:col-span-4">
+          <FadeIn delay={0.1} className="lg:col-span-4">
             <DeskBookingSummary
               patientName={effectiveName}
               patientPhone={phone}
@@ -289,7 +300,7 @@ export function DeskBookingClient({ doctor }: { doctor: DoctorChamber }) {
               onSubmit={handleConfirmBooking}
               onReset={handleReset}
             />
-          </div>
+          </FadeIn>
         </div>
       </div>
     </div>

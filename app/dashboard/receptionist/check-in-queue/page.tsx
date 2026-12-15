@@ -10,6 +10,11 @@ import { QueueColumns } from "@/components/dashboard/receptionist/check-in-queue
 import { VisitProgression } from "@/components/dashboard/receptionist/check-in-queue/visit-progression"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  FadeIn,
+  StaggerContainer,
+  StaggerItem,
+} from "@/components/ui/motion-primitives"
 import { toast } from "@/components/ui/toast"
 import { updateAppointment } from "@/lib/actions/actionsAPI"
 import {
@@ -110,7 +115,7 @@ export default function CheckInQueuePage() {
     <div className="min-h-[calc(100svh-4rem)] w-full bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-7xl space-y-5">
         {/* Header */}
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <FadeIn className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               Check-in &amp; Queue
@@ -158,36 +163,46 @@ export default function CheckInQueuePage() {
               <span>Walk-in</span>
             </Link>
           </div>
-        </div>
+        </FadeIn>
 
-        {/* Selected Visit Progression */}
-        <VisitProgression
-          appointment={previewAppointment}
-          loading={!hasLoaded}
-          updatingId={updatingId}
-          hasInChamber={Boolean(inChamber)}
-          onUpdateStatus={handleUpdateStatus}
-        />
+        <StaggerContainer className="space-y-5">
+          {/* Selected Visit Progression */}
+          <StaggerItem>
+            <VisitProgression
+              key={hasLoaded ? "vp-loaded" : "vp-loading"}
+              appointment={previewAppointment}
+              loading={!hasLoaded}
+              updatingId={updatingId}
+              hasInChamber={Boolean(inChamber)}
+              onUpdateStatus={handleUpdateStatus}
+            />
+          </StaggerItem>
 
-        {/* Now In Chamber + Up Next */}
-        <LiveChamberStrip
-          inChamber={inChamber}
-          upNext={upNext}
-          updatingId={updatingId}
-          onUpdateStatus={handleUpdateStatus}
-        />
+          {/* Now In Chamber + Up Next */}
+          <StaggerItem>
+            <LiveChamberStrip
+              inChamber={inChamber}
+              upNext={upNext}
+              updatingId={updatingId}
+              onUpdateStatus={handleUpdateStatus}
+            />
+          </StaggerItem>
 
-        {/* Awaiting Arrival & Waiting Room Queue */}
-        <QueueColumns
-          awaitingArrival={awaitingArrival}
-          waitingQueue={waitingQueue}
-          selectedId={previewAppointment?._id ?? null}
-          loading={!hasLoaded}
-          updatingId={updatingId}
-          hasInChamber={Boolean(inChamber)}
-          onSelect={(item) => setSelectedId(item._id)}
-          onUpdateStatus={handleUpdateStatus}
-        />
+          {/* Awaiting Arrival & Waiting Room Queue */}
+          <StaggerItem>
+            <QueueColumns
+              key={hasLoaded ? "qc-loaded" : "qc-loading"}
+              awaitingArrival={awaitingArrival}
+              waitingQueue={waitingQueue}
+              selectedId={previewAppointment?._id ?? null}
+              loading={!hasLoaded}
+              updatingId={updatingId}
+              hasInChamber={Boolean(inChamber)}
+              onSelect={(item) => setSelectedId(item._id)}
+              onUpdateStatus={handleUpdateStatus}
+            />
+          </StaggerItem>
+        </StaggerContainer>
       </div>
     </div>
   )

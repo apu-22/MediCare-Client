@@ -8,6 +8,11 @@ import { BillingTable } from "@/components/dashboard/receptionist/billing-invoic
 import { InvoiceReceiptDialog } from "@/components/dashboard/receptionist/billing-invoice/invoice-receipt-dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  FadeIn,
+  StaggerContainer,
+  StaggerItem,
+} from "@/components/ui/motion-primitives"
 import { toast } from "@/components/ui/toast"
 import { updateAppointment } from "@/lib/actions/actionsAPI"
 import { getAllAppointments, type Appointment } from "@/lib/api/getAPI"
@@ -88,7 +93,7 @@ export default function BillingInvoicePage() {
   return (
     <div className="min-h-[calc(100svh-4rem)] w-full bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-7xl space-y-6">
-        <div>
+        <FadeIn>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Billing &amp; Invoice
           </h1>
@@ -96,10 +101,12 @@ export default function BillingInvoicePage() {
             Track paid and unpaid invoices, collect consultation fees, and print
             patient receipts.
           </p>
-        </div>
+        </FadeIn>
 
-        {/* Date Filter Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-xs">
+        <StaggerContainer className="space-y-6">
+          {/* Date Filter Bar */}
+          <StaggerItem>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-xs">
           <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
             <Calendar className="size-4 text-emerald-700" aria-hidden="true" />
             <span>
@@ -145,17 +152,27 @@ export default function BillingInvoicePage() {
             />
           </div>
         </div>
+          </StaggerItem>
 
-        <BillingStats appointments={visibleAppointments} loading={!hasLoaded} />
+        <StaggerItem>
+          <BillingStats
+            key={hasLoaded ? "bstats-loaded" : "bstats-loading"}
+            appointments={visibleAppointments}
+            loading={!hasLoaded}
+          />
+        </StaggerItem>
 
-        <BillingTable
-          appointments={visibleAppointments}
-          loading={!hasLoaded}
-          updatingId={updatingId}
-          onRefresh={() => setRefreshTick((n) => n + 1)}
-          onCollectFee={handleCollectFee}
-          onViewReceipt={setReceiptAppt}
-        />
+        <StaggerItem>
+          <BillingTable
+            appointments={visibleAppointments}
+            loading={!hasLoaded}
+            updatingId={updatingId}
+            onRefresh={() => setRefreshTick((n) => n + 1)}
+            onCollectFee={handleCollectFee}
+            onViewReceipt={setReceiptAppt}
+          />
+        </StaggerItem>
+        </StaggerContainer>
 
         <InvoiceReceiptDialog
           appointment={receiptAppt}

@@ -8,6 +8,11 @@ import DeskAppointments from "@/components/dashboard/receptionist/dashboard/desk
 import ReceptionistStatsCards from "@/components/dashboard/receptionist/dashboard/stats-cards"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  FadeIn,
+  StaggerContainer,
+  StaggerItem,
+} from "@/components/ui/motion-primitives"
 import { toast } from "@/components/ui/toast"
 import { updateAppointment } from "@/lib/actions/actionsAPI"
 import {
@@ -128,7 +133,7 @@ export default function ReceptionistDashboardPage() {
     <div className="min-h-[calc(100svh-4rem)] w-full bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Header & Quick Desk Actions */}
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <FadeIn className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <p className="text-xs font-medium text-slate-500">
               Receptionist Desk Overview
@@ -164,10 +169,12 @@ export default function ReceptionistDashboardPage() {
               <span>Book Appointment</span>
             </Link>
           </div>
-        </div>
+        </FadeIn>
 
-        {/* Date Filter Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-xs">
+        <StaggerContainer className="space-y-6">
+          {/* Date Filter Bar */}
+          <StaggerItem>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-xs">
           <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
             <Calendar className="size-4 text-emerald-700" aria-hidden="true" />
             <span>
@@ -213,39 +220,46 @@ export default function ReceptionistDashboardPage() {
             />
           </div>
         </div>
+          </StaggerItem>
 
         {/* Daily Desk KPI Summary */}
-        <ReceptionistStatsCards
-          appointments={visibleAppointments}
-          loading={!hasLoaded}
-        />
-
-        {/* Live Desk Appointments & Queue */}
-        <section
-          aria-labelledby="desk-appointments-heading"
-          className="space-y-3"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2
-              id="desk-appointments-heading"
-              className="text-base font-semibold text-slate-900"
-            >
-              Desk Appointments
-            </h2>
-            <p className="text-xs text-slate-500">
-              Live Desk Queue &amp; Check-in Status
-            </p>
-          </div>
-
-          <DeskAppointments
+        <StaggerItem>
+          <ReceptionistStatsCards
+            key={hasLoaded ? "rstats-loaded" : "rstats-loading"}
             appointments={visibleAppointments}
             loading={!hasLoaded}
-            updatingId={updatingId}
-            onRefresh={handleRefresh}
-            onUpdateStatus={handleUpdateStatus}
-            onCollectFee={handleCollectFee}
           />
-        </section>
+        </StaggerItem>
+
+        {/* Live Desk Appointments & Queue */}
+        <StaggerItem>
+          <section
+            aria-labelledby="desk-appointments-heading"
+            className="space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2
+                id="desk-appointments-heading"
+                className="text-base font-semibold text-slate-900"
+              >
+                Desk Appointments
+              </h2>
+              <p className="text-xs text-slate-500">
+                Live Desk Queue &amp; Check-in Status
+              </p>
+            </div>
+
+            <DeskAppointments
+              appointments={visibleAppointments}
+              loading={!hasLoaded}
+              updatingId={updatingId}
+              onRefresh={handleRefresh}
+              onUpdateStatus={handleUpdateStatus}
+              onCollectFee={handleCollectFee}
+            />
+          </section>
+        </StaggerItem>
+        </StaggerContainer>
       </div>
     </div>
   )
