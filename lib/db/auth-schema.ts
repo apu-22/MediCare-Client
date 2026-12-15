@@ -84,6 +84,18 @@ export const verification = mysqlTable(
   (table) => [index("verification_identifier_idx").on(table.identifier)],
 );
 
+export const jwks = mysqlTable("jwks", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  publicKey: text("public_key").notNull(),
+  privateKey: text("private_key").notNull(),
+  createdAt: timestamp("created_at", { fsp: 3 })
+    .default(sql`CURRENT_TIMESTAMP(3)`)
+    .notNull(),
+  expiresAt: timestamp("expires_at", { fsp: 3 }),
+  alg: text("alg"),
+  crv: text("crv"),
+});
+
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
