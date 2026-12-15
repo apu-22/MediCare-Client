@@ -1,10 +1,11 @@
 import { DoctorSettingsClient } from "@/components/dashboard/doctor/doctor-setting/doctor-settings-client"
-import { getDoctor, getReceptionists } from "@/lib/api/getAPI"
+import { getDoctor } from "@/lib/api/getAPI"
+import { getServerReceptionists } from "@/lib/api/serverAPI"
 
 export default async function DoctorSettingPage() {
   const [doctor, receptionists] = await Promise.all([
     getDoctor(),
-    getReceptionists(),
+    getServerReceptionists(),
   ])
 
   if (!doctor) {

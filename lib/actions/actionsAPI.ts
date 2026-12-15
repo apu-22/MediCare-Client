@@ -1,3 +1,4 @@
+import { authFetch } from "@/lib/jwtToken/authFetch"
 import type {
   DoctorChamber,
   DoctorSlot,
@@ -27,7 +28,7 @@ export interface CreateAppointmentPayload {
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
 
 export async function postAppointment(payload: CreateAppointmentPayload) {
-  const res = await fetch(`${API_URL}/appointment`, {
+  const res = await authFetch(`${API_URL}/appointment`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -50,7 +51,7 @@ export async function updateAppointment(
     paymentStatus?: "paid" | "unpaid"
   }
 ) {
-  const res = await fetch(`${API_URL}/appointment/${appointmentId}`, {
+  const res = await authFetch(`${API_URL}/appointment/${appointmentId}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(updates),
@@ -93,7 +94,7 @@ export interface CreatePrescriptionPayload {
 }
 
 export async function postPrescription(payload: CreatePrescriptionPayload) {
-  const res = await fetch(`${API_URL}/prescriptions`, {
+  const res = await authFetch(`${API_URL}/prescriptions`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -117,7 +118,7 @@ export interface CreatePatientPayload {
 }
 
 export async function postPatient(payload: CreatePatientPayload) {
-  const res = await fetch(`${API_URL}/desk-patients`, {
+  const res = await authFetch(`${API_URL}/desk-patients`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -148,7 +149,7 @@ export async function updateDoctorChamber(
     slots: DoctorSlot[]
   }>
 ) {
-  const res = await fetch(`${API_URL}/doctor/${doctorId}`, {
+  const res = await authFetch(`${API_URL}/doctor/${doctorId}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(updates),
@@ -165,7 +166,7 @@ export async function updateDoctorChamber(
 }
 
 export async function assignReceptionist(email: string) {
-  const res = await fetch(`${API_URL}/receptionists/assign`, {
+  const res = await authFetch(`${API_URL}/receptionists/assign`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email }),
@@ -182,7 +183,7 @@ export async function assignReceptionist(email: string) {
 }
 
 export async function removeReceptionist(userId: string) {
-  const res = await fetch(`${API_URL}/receptionists/${userId}/remove`, {
+  const res = await authFetch(`${API_URL}/receptionists/${userId}/remove`, {
     method: "PATCH",
   })
 
@@ -207,7 +208,7 @@ export async function upsertPatientProfile(payload: {
   weight: string
   allergies: string
 }) {
-  const res = await fetch(`${API_URL}/patient-profile`, {
+  const res = await authFetch(`${API_URL}/patient-profile`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -239,7 +240,7 @@ export async function updatePrescription(
     followUpDate?: string
   }
 ) {
-  const res = await fetch(`${API_URL}/prescriptions/${prescriptionId}`, {
+  const res = await authFetch(`${API_URL}/prescriptions/${prescriptionId}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(updates),

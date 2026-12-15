@@ -1,3 +1,4 @@
+import { authFetch } from "@/lib/jwtToken/authFetch"
 import type { DoctorChamber } from "@/components/dashboard/patient/book-appointment/book-appointment-client"
 import type { VisitType } from "@/components/dashboard/patient/book-appointment/visit-details"
 
@@ -72,7 +73,7 @@ export async function getDoctor(): Promise<DoctorChamber | null> {
 
 export async function getBookedTimesByDate(date: string): Promise<string[]> {
   try {
-    const res = await fetch(
+    const res = await authFetch(
       `${API_URL}/appointments?date=${encodeURIComponent(date)}`,
       { cache: "no-store" }
     )
@@ -89,7 +90,7 @@ export async function getPatientAppointments(
   patientId: string
 ): Promise<Appointment[]> {
   try {
-    const res = await fetch(
+    const res = await authFetch(
       `${API_URL}/appointments?patientId=${encodeURIComponent(patientId)}`,
       { cache: "no-store" }
     )
@@ -108,7 +109,7 @@ export async function getAllAppointments(
     const url = date
       ? `${API_URL}/appointments?date=${encodeURIComponent(date)}`
       : `${API_URL}/appointments`
-    const res = await fetch(url, { cache: "no-store" })
+    const res = await authFetch(url, { cache: "no-store" })
     if (!res.ok) return []
 
     return res.json()
@@ -155,7 +156,7 @@ export async function getPrescriptions(params?: {
     const url = query
       ? `${API_URL}/prescriptions?${query}`
       : `${API_URL}/prescriptions`
-    const res = await fetch(url, { cache: "no-store" })
+    const res = await authFetch(url, { cache: "no-store" })
     if (!res.ok) return []
 
     return res.json()
@@ -171,7 +172,7 @@ export async function getPatientByPhone(
   if (!cleanPhone) return null
 
   try {
-    const res = await fetch(
+    const res = await authFetch(
       `${API_URL}/desk-patients/search?phone=${encodeURIComponent(cleanPhone)}`,
       { cache: "no-store" }
     )
@@ -194,7 +195,7 @@ export interface ReceptionistUser {
 
 export async function getReceptionists(): Promise<ReceptionistUser[]> {
   try {
-    const res = await fetch(`${API_URL}/receptionists`, { cache: "no-store" })
+    const res = await authFetch(`${API_URL}/receptionists`, { cache: "no-store" })
     if (!res.ok) return []
 
     return res.json()
@@ -209,7 +210,7 @@ export async function getOnlinePatientProfile(
   if (!userId) return null
 
   try {
-    const res = await fetch(
+    const res = await authFetch(
       `${API_URL}/patient-profile?userId=${encodeURIComponent(userId)}`,
       { cache: "no-store" }
     )
@@ -238,7 +239,7 @@ export interface DoctorPatientSummary {
 
 export async function getDoctorPatients(): Promise<DoctorPatientSummary[]> {
   try {
-    const res = await fetch(`${API_URL}/doctor/patients`, { cache: "no-store" })
+    const res = await authFetch(`${API_URL}/doctor/patients`, { cache: "no-store" })
     if (!res.ok) return []
 
     return res.json()
