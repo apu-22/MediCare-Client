@@ -5,6 +5,10 @@ import { useEffect, useState } from "react"
 import { InConsultation } from "@/components/dashboard/doctor/consultation-prescription/in-consultation"
 import { InQueue } from "@/components/dashboard/doctor/consultation-prescription/in-queue"
 import { IssuePrescription } from "@/components/dashboard/doctor/consultation-prescription/issue-prescription"
+import {
+  StaggerContainer,
+  StaggerItem,
+} from "@/components/ui/motion-primitives"
 import { toast } from "@/components/ui/toast"
 import { updateAppointment } from "@/lib/actions/actionsAPI"
 import { getAllAppointments, type Appointment } from "@/lib/api/getAPI"
@@ -73,35 +77,41 @@ export default function ConsultationPrescriptionPage() {
   return (
     <div className="min-h-[calc(100svh-4rem)] w-full bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-7xl">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <StaggerContainer className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Column: In-Queue */}
-          <div className="lg:col-span-4">
+          <StaggerItem className="lg:col-span-4">
             <InQueue
+              key={hasLoaded ? "queue-loaded" : "queue-loading"}
               queue={queuePatients}
               hasActiveConsultation={Boolean(inConsultationPatient)}
               loading={!hasLoaded}
               updatingId={updatingId}
               onStartConsult={handleCallIntoConsultation}
             />
-          </div>
+          </StaggerItem>
 
           {/* Right Column: In-Consultation + Issue Prescription */}
           <div className="space-y-6 lg:col-span-8">
-            <InConsultation
-              patient={inConsultationPatient}
-              nextInQueue={queuePatients[0] ?? null}
-              loading={!hasLoaded}
-              updatingId={updatingId}
-              onCallNext={handleCallIntoConsultation}
-            />
+            <StaggerItem>
+              <InConsultation
+                key={hasLoaded ? "consult-loaded" : "consult-loading"}
+                patient={inConsultationPatient}
+                nextInQueue={queuePatients[0] ?? null}
+                loading={!hasLoaded}
+                updatingId={updatingId}
+                onCallNext={handleCallIntoConsultation}
+              />
+            </StaggerItem>
 
-            <IssuePrescription
-              key={inConsultationPatient?._id || "no-patient"}
-              patient={inConsultationPatient}
-              onPrescriptionIssued={handlePrescriptionIssued}
-            />
+            <StaggerItem>
+              <IssuePrescription
+                key={inConsultationPatient?._id || "no-patient"}
+                patient={inConsultationPatient}
+                onPrescriptionIssued={handlePrescriptionIssued}
+              />
+            </StaggerItem>
           </div>
-        </div>
+        </StaggerContainer>
       </div>
     </div>
   )

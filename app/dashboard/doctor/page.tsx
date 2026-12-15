@@ -8,6 +8,11 @@ import PatientQueue from "@/components/dashboard/doctor/dashboard/patient-queue"
 import DoctorStatsCards from "@/components/dashboard/doctor/dashboard/stats-cards"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  FadeIn,
+  StaggerContainer,
+  StaggerItem,
+} from "@/components/ui/motion-primitives"
 import { toast } from "@/components/ui/toast"
 import { updateAppointment } from "@/lib/actions/actionsAPI"
 import {
@@ -103,7 +108,7 @@ export default function DoctorDashboardPage() {
     <div className="min-h-[calc(100svh-4rem)] w-full bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Header & Quick Actions */}
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <FadeIn className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <p className="text-xs font-medium text-slate-500">
               Chamber Overview
@@ -131,10 +136,12 @@ export default function DoctorDashboardPage() {
               </span>
             </Button>
           </div>
-        </div>
+        </FadeIn>
 
-        {/* Date Filter Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-xs">
+        <StaggerContainer className="space-y-6">
+          {/* Date Filter Bar */}
+          <StaggerItem>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-xs">
           <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
             <Calendar className="size-4 text-teal-700" aria-hidden="true" />
             <span>
@@ -180,29 +187,36 @@ export default function DoctorDashboardPage() {
             />
           </div>
         </div>
+          </StaggerItem>
 
         {/* Daily KPI Summary */}
-        <DoctorStatsCards
-          appointments={visibleAppointments}
-          loading={!hasLoaded}
-        />
-
-        {/* Live Patient Queue */}
-        <section aria-labelledby="queue-section-heading" className="space-y-3">
-          <h2
-            id="queue-section-heading"
-            className="text-base font-semibold text-slate-900"
-          >
-            Patient Queue
-          </h2>
-          <PatientQueue
+        <StaggerItem>
+          <DoctorStatsCards
+            key={hasLoaded ? "stats-loaded" : "stats-loading"}
             appointments={visibleAppointments}
             loading={!hasLoaded}
-            updatingId={updatingId}
-            onRefresh={handleRefresh}
-            onUpdateStatus={handleUpdateStatus}
           />
-        </section>
+        </StaggerItem>
+
+        {/* Live Patient Queue */}
+        <StaggerItem>
+          <section aria-labelledby="queue-section-heading" className="space-y-3">
+            <h2
+              id="queue-section-heading"
+              className="text-base font-semibold text-slate-900"
+            >
+              Patient Queue
+            </h2>
+            <PatientQueue
+              appointments={visibleAppointments}
+              loading={!hasLoaded}
+              updatingId={updatingId}
+              onRefresh={handleRefresh}
+              onUpdateStatus={handleUpdateStatus}
+            />
+          </section>
+        </StaggerItem>
+        </StaggerContainer>
       </div>
     </div>
   )

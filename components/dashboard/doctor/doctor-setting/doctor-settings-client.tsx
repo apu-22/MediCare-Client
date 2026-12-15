@@ -1,12 +1,14 @@
 "use client"
 
 import { useState } from "react"
+import { AnimatePresence } from "framer-motion"
 import { Clock, UserCog, Users } from "lucide-react"
 
 import { DoctorProfileCard } from "@/components/dashboard/doctor/doctor-setting/doctor-profile-card"
 import { ReceptionistManagerCard } from "@/components/dashboard/doctor/doctor-setting/receptionist-manager-card"
 import { SlotManagerCard } from "@/components/dashboard/doctor/doctor-setting/slot-manager-card"
 import type { DoctorChamber } from "@/components/dashboard/patient/book-appointment/book-appointment-client"
+import { FadeIn } from "@/components/ui/motion-primitives"
 import type { ReceptionistUser } from "@/lib/api/getAPI"
 import { cn } from "@/lib/utils"
 
@@ -37,7 +39,7 @@ export function DoctorSettingsClient({
   return (
     <div className="min-h-[calc(100svh-4rem)] w-full bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-5xl space-y-6">
-        <div>
+        <FadeIn>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Chamber Settings
           </h1>
@@ -45,7 +47,7 @@ export function DoctorSettingsClient({
             Manage your doctor profile, consultation fee, appointment slots, and
             receptionist staff.
           </p>
-        </div>
+        </FadeIn>
 
         {/* Section Tabs */}
         <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
@@ -70,19 +72,27 @@ export function DoctorSettingsClient({
           })}
         </div>
 
-        {activeTab === "profile" && (
-          <DoctorProfileCard doctor={doctor} onUpdated={setDoctor} />
-        )}
+        <AnimatePresence mode="wait">
+          {activeTab === "profile" && (
+            <FadeIn key="profile">
+              <DoctorProfileCard doctor={doctor} onUpdated={setDoctor} />
+            </FadeIn>
+          )}
 
-        {activeTab === "slots" && (
-          <SlotManagerCard doctor={doctor} onUpdated={setDoctor} />
-        )}
+          {activeTab === "slots" && (
+            <FadeIn key="slots">
+              <SlotManagerCard doctor={doctor} onUpdated={setDoctor} />
+            </FadeIn>
+          )}
 
-        {activeTab === "receptionists" && (
-          <ReceptionistManagerCard
-            initialReceptionists={initialReceptionists}
-          />
-        )}
+          {activeTab === "receptionists" && (
+            <FadeIn key="receptionists">
+              <ReceptionistManagerCard
+                initialReceptionists={initialReceptionists}
+              />
+            </FadeIn>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   )
