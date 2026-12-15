@@ -10,6 +10,11 @@ import Prescriptions from "@/components/dashboard/patient/dashboard/prescription
 import RecentVisits from "@/components/dashboard/patient/dashboard/recent-visits"
 import { buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  FadeIn,
+  StaggerContainer,
+  StaggerItem,
+} from "@/components/ui/motion-primitives"
 import { toast } from "@/components/ui/toast"
 import { updateAppointmentStatus } from "@/lib/actions/actionsAPI"
 import {
@@ -125,7 +130,7 @@ export default function PatientDashboardPage() {
     <div className="min-h-[calc(100svh-4rem)] w-full bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-6xl space-y-6">
         {/* Top Greeting & Primary Action */}
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <FadeIn className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               Good morning, {firstName}
@@ -147,29 +152,43 @@ export default function PatientDashboardPage() {
             <Plus className="size-4" aria-hidden="true" />
             <span>Book appointment</span>
           </Link>
-        </div>
+        </FadeIn>
 
         {/* Main 2-Column Dashboard Grid */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Column */}
-          <div className="space-y-6 lg:col-span-8">
-            <NextAppointment
-              appointment={nextAppointment}
-              doctorImage={doctorImage}
-              loading={loading}
-              onCancel={handleCancelAppointment}
-              isCancelling={isCancelling}
-            />
-            <Prescriptions />
-            <RecentVisits appointments={recentAppointments} />
-          </div>
+          <StaggerContainer className="space-y-6 lg:col-span-8">
+            <StaggerItem>
+              <NextAppointment
+                key={loading ? "next-loading" : "next-loaded"}
+                appointment={nextAppointment}
+                doctorImage={doctorImage}
+                loading={loading}
+                onCancel={handleCancelAppointment}
+                isCancelling={isCancelling}
+              />
+            </StaggerItem>
+            <StaggerItem>
+              <Prescriptions />
+            </StaggerItem>
+            <StaggerItem>
+              <RecentVisits appointments={recentAppointments} />
+            </StaggerItem>
+          </StaggerContainer>
 
           {/* Right Column */}
-          <div className="space-y-6 lg:col-span-4">
-            <HealthProfile profile={healthProfile} loading={loading} />
+          <StaggerContainer className="space-y-6 lg:col-span-4">
+            <StaggerItem>
+              <HealthProfile
+                key={loading ? "hp-loading" : "hp-loaded"}
+                profile={healthProfile}
+                loading={loading}
+              />
+            </StaggerItem>
 
             {/* Emergency Contact Card */}
-            <Card className="rounded-2xl border border-slate-200/80 bg-white text-slate-900 shadow-xs">
+            <StaggerItem>
+              <Card className="rounded-2xl border border-slate-200/80 bg-white text-slate-900 shadow-xs">
               <CardHeader className="pb-2">
                 <CardTitle className="text-base font-semibold text-slate-900">
                   Emergency contact
@@ -196,9 +215,11 @@ export default function PatientDashboardPage() {
                 </div>
               </CardContent>
             </Card>
+            </StaggerItem>
 
             {/* Need Help Card */}
-            <Card className="rounded-2xl border border-slate-200/80 bg-white text-slate-900 shadow-xs">
+            <StaggerItem>
+              <Card className="rounded-2xl border border-slate-200/80 bg-white text-slate-900 shadow-xs">
               <CardHeader className="pb-2">
                 <CardTitle className="text-base font-semibold text-slate-900">
                   Need help?
@@ -234,7 +255,8 @@ export default function PatientDashboardPage() {
                 )}
               </CardContent>
             </Card>
-          </div>
+            </StaggerItem>
+          </StaggerContainer>
         </div>
       </div>
     </div>

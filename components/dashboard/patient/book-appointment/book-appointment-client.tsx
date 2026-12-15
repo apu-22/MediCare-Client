@@ -14,6 +14,11 @@ import {
 } from "@/components/dashboard/patient/book-appointment/visit-details"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent } from "@/components/ui/card"
+import {
+  FadeIn,
+  StaggerContainer,
+  StaggerItem,
+} from "@/components/ui/motion-primitives"
 import { toast } from "@/components/ui/toast"
 import { postAppointment } from "@/lib/actions/actionsAPI"
 import {
@@ -195,16 +200,17 @@ export function BookAppointmentClient({ doctor }: { doctor: DoctorChamber }) {
     <div className="min-h-[calc(100svh-4rem)] w-full bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-6xl space-y-6">
         {/* Page Header */}
-        <div>
+        <FadeIn>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Book an appointment
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             Choose a date and time, and you will get a token number right away.
           </p>
-        </div>
+        </FadeIn>
 
         {/* Doctor Info Banner */}
+        <FadeIn delay={0.05}>
         <Card className="rounded-2xl border border-slate-200/80 bg-white text-slate-900 shadow-xs">
           <CardContent className="flex flex-col gap-5 py-1 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3.5">
@@ -247,36 +253,43 @@ export function BookAppointmentClient({ doctor }: { doctor: DoctorChamber }) {
             </div>
           </CardContent>
         </Card>
+        </FadeIn>
 
         {/* Main 2-Column Booking Layout */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Column */}
-          <div className="space-y-6 lg:col-span-8">
-            <SelectDate
-              currentMonth={currentMonth}
-              onMonthChange={setCurrentMonth}
-              selectedDate={selectedDate}
-              onSelectDate={handleSelectDate}
-              today={today}
-              closedDays={doctor.closedDays}
-            />
+          <StaggerContainer className="space-y-6 lg:col-span-8">
+            <StaggerItem>
+              <SelectDate
+                currentMonth={currentMonth}
+                onMonthChange={setCurrentMonth}
+                selectedDate={selectedDate}
+                onSelectDate={handleSelectDate}
+                today={today}
+                closedDays={doctor.closedDays}
+              />
+            </StaggerItem>
 
-            <SelectTimeSlot
-              slots={slots}
-              selectedSlotId={selectedSlot?.id ?? null}
-              onSelectSlot={handleSelectSlot}
-              formattedDate={formattedDate}
-            />
+            <StaggerItem>
+              <SelectTimeSlot
+                slots={slots}
+                selectedSlotId={selectedSlot?.id ?? null}
+                onSelectSlot={handleSelectSlot}
+                formattedDate={formattedDate}
+              />
+            </StaggerItem>
 
-            <VisitDetails
-              visitType={visitType}
-              reason={reason}
-              onReasonChange={setReason}
-            />
-          </div>
+            <StaggerItem>
+              <VisitDetails
+                visitType={visitType}
+                reason={reason}
+                onReasonChange={setReason}
+              />
+            </StaggerItem>
+          </StaggerContainer>
 
           {/* Right Column */}
-          <div className="space-y-3 lg:col-span-4">
+          <FadeIn delay={0.12} className="space-y-3 lg:col-span-4">
             <SummaryCard
               patientName={patientName}
               patientImageUrl={session?.user?.image || undefined}
@@ -296,7 +309,7 @@ export function BookAppointmentClient({ doctor }: { doctor: DoctorChamber }) {
                 {bookingError}
               </p>
             )}
-          </div>
+          </FadeIn>
         </div>
       </div>
     </div>

@@ -1,12 +1,14 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { AnimatePresence } from "framer-motion"
 import { ClipboardList, FlaskConical, HeartPulse } from "lucide-react"
 
 import { HealthProfileTab } from "@/components/dashboard/patient/medical-records/health-profile-tab"
 import { LabReportsTab } from "@/components/dashboard/patient/medical-records/lab-reports-tab"
 import { PrescriptionsTab } from "@/components/dashboard/patient/medical-records/prescriptions-tab"
 import { Badge } from "@/components/ui/badge"
+import { FadeIn } from "@/components/ui/motion-primitives"
 import {
   getOnlinePatientProfile,
   getPrescriptions,
@@ -81,7 +83,7 @@ export default function MedicalRecordsPage() {
   return (
     <div className="min-h-[calc(100svh-4rem)] w-full bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-6xl space-y-6">
-        <div>
+        <FadeIn>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Medical Records
           </h1>
@@ -89,7 +91,7 @@ export default function MedicalRecordsPage() {
             Access your prescriptions, lab test reports, and health history in
             one place.
           </p>
-        </div>
+        </FadeIn>
 
         {/* Section Tabs */}
         <div className="flex flex-wrap items-center gap-6 border-b border-slate-200">
@@ -126,24 +128,34 @@ export default function MedicalRecordsPage() {
           })}
         </div>
 
-        {activeTab === "prescriptions" && (
-          <PrescriptionsTab
-            prescriptions={prescriptions}
-            selectedPrescription={selectedPrescription}
-            loading={loading}
-            onSelect={setSelectedPrescription}
-          />
-        )}
+        <AnimatePresence mode="wait">
+          {activeTab === "prescriptions" && (
+            <FadeIn key={loading ? "rx-loading" : "rx-loaded"}>
+              <PrescriptionsTab
+                prescriptions={prescriptions}
+                selectedPrescription={selectedPrescription}
+                loading={loading}
+                onSelect={setSelectedPrescription}
+              />
+            </FadeIn>
+          )}
 
-        {activeTab === "lab-reports" && <LabReportsTab />}
+          {activeTab === "lab-reports" && (
+            <FadeIn key="lab-reports">
+              <LabReportsTab />
+            </FadeIn>
+          )}
 
-        {activeTab === "health-profile" && (
-          <HealthProfileTab
-            profile={profile}
-            prescriptions={prescriptions}
-            loading={loading}
-          />
-        )}
+          {activeTab === "health-profile" && (
+            <FadeIn key={loading ? "hp-loading" : "hp-loaded"}>
+              <HealthProfileTab
+                profile={profile}
+                prescriptions={prescriptions}
+                loading={loading}
+              />
+            </FadeIn>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   )

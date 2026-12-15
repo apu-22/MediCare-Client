@@ -8,6 +8,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  FadeIn,
+  StaggerContainer,
+  StaggerItem,
+} from "@/components/ui/motion-primitives"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   getOnlinePatientProfile,
@@ -61,7 +66,7 @@ export default function ProfileSettingPage() {
   return (
     <div className="min-h-[calc(100svh-4rem)] w-full bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-4xl space-y-6">
-        <div>
+        <FadeIn>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             My Profile
           </h1>
@@ -69,7 +74,7 @@ export default function ProfileSettingPage() {
             View your account details and keep your basic health information up
             to date.
           </p>
-        </div>
+        </FadeIn>
 
         {loading || !userId ? (
           <Card className="rounded-2xl border border-slate-200/80 bg-white shadow-xs">
@@ -98,7 +103,7 @@ export default function ProfileSettingPage() {
             </CardContent>
           </Card>
         ) : (
-          <>
+          <FadeIn>
             <Card className="rounded-2xl border border-slate-200/80 bg-white text-slate-900 shadow-xs">
               <CardHeader className="flex flex-row items-center justify-between gap-4 border-b border-slate-100 pb-4">
                 <div className="flex items-center gap-4">
@@ -136,9 +141,12 @@ export default function ProfileSettingPage() {
               </CardHeader>
 
               <CardContent className="pt-5">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <StaggerContainer
+                  className="grid grid-cols-1 gap-4 sm:grid-cols-3"
+                  stagger={0.04}
+                >
                   {infoItems.map(({ label, value }) => (
-                    <div
+                    <StaggerItem
                       key={label}
                       className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5"
                     >
@@ -154,9 +162,9 @@ export default function ProfileSettingPage() {
                       >
                         {value}
                       </p>
-                    </div>
+                    </StaggerItem>
                   ))}
-                </div>
+                </StaggerContainer>
               </CardContent>
             </Card>
 
@@ -169,7 +177,7 @@ export default function ProfileSettingPage() {
               profile={profile}
               onSaved={setProfile}
             />
-          </>
+          </FadeIn>
         )}
       </div>
     </div>
