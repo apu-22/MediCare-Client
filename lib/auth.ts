@@ -4,6 +4,9 @@ import { db } from "./db"
 import * as schema from "./db/auth-schema"
 import { jwt } from "better-auth/plugins"
 
+import { createAuthMiddleware } from "better-auth/api";
+import { sendAuthEmail } from "./email";
+
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "mysql",
@@ -35,4 +38,51 @@ export const auth = betterAuth({
       },
     },
   },
+
+hooks: {
+  after: createAuthMiddleware(async (ctx) => {
+    const newSession = ctx.context.newSession;
+
+    if (!newSession) return;
+
+    // Email/Password Login
+    const isEmailLogin = ctx.path === "/sign-in/email";
+
+    // Google OAuth Callback
+    const isGoogleLogin = ctx.path.startsWith("/callback/");
+
+    if (!isEmailLogin && !isGoogleLogin) return;
+
+    try {
+      await ctx.context.runInBackgroundOrAwait(
+        sendAuthEmail({
+          to: newSession.user.email,
+          name: newSession.user.name,
+          type: "login",
+        })
+      );
+    } catch (error) {
+      console.error("Login notification failed:", error);
+    }
+  }),
+},
+
+databaseHooks: {
+  user: {
+    create: {
+      after: async (user) => {
+        try {
+          await sendAuthEmail({
+            to: user.email,
+            name: user.name,
+            type: "welcome",
+          });
+        } catch (error) {
+          console.error("Welcome email failed:", error);
+        }
+      },
+    },
+  },
+},
+
 })
