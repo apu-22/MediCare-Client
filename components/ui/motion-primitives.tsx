@@ -9,7 +9,7 @@ export function FadeIn({
   children,
   className,
   delay = 0,
-  y = 12,
+  y = 22,
 }: {
   children: ReactNode
   className?: string
@@ -18,10 +18,10 @@ export function FadeIn({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -6 }}
-      transition={{ duration: 0.35, delay, ease: EASE_OUT_EXPO }}
+      initial={{ opacity: 0, y, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.5, delay, ease: EASE_OUT_EXPO }}
       className={className}
     >
       {children}
@@ -83,7 +83,7 @@ export function ScrollStagger({
 export function StaggerContainer({
   children,
   className,
-  stagger = 0.06,
+  stagger = 0.09,
 }: {
   children: ReactNode
   className?: string
@@ -116,11 +116,12 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 20 },
+        hidden: { opacity: 0, y: 24, scale: 0.985 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.45, ease: EASE_OUT_EXPO },
+          scale: 1,
+          transition: { duration: 0.5, ease: EASE_OUT_EXPO },
         },
       }}
       className={className}
