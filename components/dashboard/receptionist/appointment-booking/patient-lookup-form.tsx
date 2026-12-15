@@ -95,6 +95,8 @@ export function PatientLookupForm({
               <Input
                 id="desk-phone"
                 type="tel"
+                inputMode="numeric"
+                maxLength={11}
                 value={phone}
                 onChange={(e) => onPhoneChange(e.target.value)}
                 onKeyDown={(e) => {
@@ -103,21 +105,26 @@ export function PatientLookupForm({
                     onLookupPhone()
                   }
                 }}
-                placeholder="e.g. 01711-000000"
+                placeholder="e.g. 01711000000"
                 className="h-9 border-slate-200 bg-white pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-emerald-700 focus-visible:ring-emerald-700/20"
               />
             </div>
 
             <Button
               type="button"
-              disabled={!phone.trim() || isSearching}
+              disabled={phone.length !== 11 || isSearching}
               onClick={onLookupPhone}
-              className="h-9 cursor-pointer gap-1.5 rounded-lg bg-emerald-700 px-4 text-xs font-semibold text-white hover:bg-emerald-800"
+              className="h-9 cursor-pointer gap-1.5 rounded-lg bg-emerald-700 px-4 text-xs font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Search className="size-3.5" aria-hidden="true" />
               <span>{isSearching ? "Checking..." : "Find Patient"}</span>
             </Button>
           </div>
+          {phone.length > 0 && phone.length < 11 && (
+            <p className="text-[11px] font-medium text-amber-600">
+              Mobile number must be 11 digits ({phone.length}/11)
+            </p>
+          )}
         </div>
 
         {/* Returning Patient Card */}

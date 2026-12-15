@@ -108,15 +108,25 @@ export function DeskBookingClient({ doctor }: { doctor: DoctorChamber }) {
     booked: bookedTimes.includes(slot.time),
   }))
 
+  const isValidPhone = /^\d{11}$/.test(phone)
+
   const handlePhoneChange = (value: string) => {
-    setPhone(value)
+    const digitsOnly = value.replace(/\D/g, "").slice(0, 11)
+    setPhone(digitsOnly)
     setHasSearched(false)
     setFoundPatient(null)
     setError(null)
   }
 
   const handleLookupPhone = async () => {
-    if (!phone.trim()) return
+    if (!isValidPhone) {
+      toast.add({
+        title: "Invalid Mobile Number",
+        description: "Mobile number must be exactly 11 digits.",
+        type: "error",
+      })
+      return
+    }
     setIsSearching(true)
     setError(null)
     try {
@@ -133,7 +143,7 @@ export function DeskBookingClient({ doctor }: { doctor: DoctorChamber }) {
 
   const effectiveName = foundPatient ? foundPatient.name : name.trim()
   const canSubmit = Boolean(
-    phone.trim() && hasSearched && effectiveName && selectedSlot
+    isValidPhone && hasSearched && effectiveName && selectedSlot
   )
 
   const handleConfirmBooking = async () => {
