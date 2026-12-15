@@ -74,19 +74,6 @@ export default function NavbarPage() {
               </span>
             </span>
           </Link>
-
-          <a
-            href="tel:1-800-633-4227"
-            className="hidden items-center gap-1.5 rounded-full bg-[#edf1ff] px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-[#e2e8ff] lg:inline-flex"
-          >
-            <Siren className="size-3.5 text-red-600" aria-hidden="true" />
-            <span>
-              24/7 Hotline:{" "}
-              <strong className="font-semibold text-red-600">
-                1-800-MEDICARE
-              </strong>
-            </span>
-          </a>
         </div>
 
         {/* Desktop Navigation */}
@@ -111,7 +98,8 @@ export default function NavbarPage() {
           })}
         </nav>
 
-        {/* Desktop Auth Actions */}
+        {/* Right Actions (Auth + Mobile Menu) */}
+        <div className="flex items-center gap-2 sm:gap-3">
         {user ? (
           <>
             <Popover>
@@ -221,29 +209,43 @@ export default function NavbarPage() {
             </nav>
 
             <div className="mt-3 border-t border-slate-200 pt-3">
-
-              <div className="flex items-center gap-2">
-                <Link
-                  href="/sign-in"
-                  onClick={closeMobileMenu}
-                  className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:border-[#005c8a]/30 hover:bg-sky-50 hover:text-[#005c8a]"
+              {user ? (
+                <Button
+                  onClick={() => {
+                    closeMobileMenu()
+                    signOut()
+                  }}
+                  variant="destructive"
+                  size="sm"
+                  className="w-full cursor-pointer rounded-lg bg-red-50 font-medium text-red-600 hover:bg-red-100 hover:text-red-700"
                 >
-                  Login
-                </Link>
-                <Link
-                  href="/sign-up"
-                  onClick={closeMobileMenu}
-                  className={cn(
-                    buttonVariants({ variant: "default" }),
-                    "h-9 flex-1 cursor-pointer gap-1.5 rounded-lg bg-[#005c8a] text-sm font-medium text-white hover:bg-[#004a70]"
-                  )}
-                >
-                  <UserPlus className="size-4" aria-hidden="true" />
-                  <span>Register</span>
-                </Link>
-              </div>
+                  Sign Out
+                </Button>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Link
+                    href="/sign-in"
+                    onClick={closeMobileMenu}
+                    className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:border-[#005c8a]/30 hover:bg-sky-50 hover:text-[#005c8a]"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/sign-up"
+                    onClick={closeMobileMenu}
+                    className={cn(
+                      buttonVariants({ variant: "default" }),
+                      "h-9 flex-1 cursor-pointer gap-1.5 rounded-lg bg-[#005c8a] text-sm font-medium text-white hover:bg-[#004a70]"
+                    )}
+                  >
+                    <UserPlus className="size-4" aria-hidden="true" />
+                    <span>Register</span>
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
+        </div>
         </div>
       </div>
     </header>

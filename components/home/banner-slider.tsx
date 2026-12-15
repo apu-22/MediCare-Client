@@ -37,7 +37,7 @@ export function BannerSlider({ roleKey, slides }: BannerSliderProps) {
       loop
       autoplay={{ delay: 5000, disableOnInteraction: false }}
       pagination={{ clickable: true }}
-      className="h-[520px] w-full sm:h-[560px] lg:h-[600px] [&_.swiper-pagination]:!bottom-5 [&_.swiper-pagination-bullet]:!h-2 [&_.swiper-pagination-bullet]:!w-2 [&_.swiper-pagination-bullet]:!rounded-full [&_.swiper-pagination-bullet]:!bg-white/40 [&_.swiper-pagination-bullet]:!opacity-100 [&_.swiper-pagination-bullet]:transition-all [&_.swiper-pagination-bullet-active]:!w-7 [&_.swiper-pagination-bullet-active]:!bg-sky-400"
+      className="min-h-[540px] w-full sm:h-[560px] lg:h-[600px] [&_.swiper-pagination]:!bottom-5 [&_.swiper-pagination-bullet]:!h-2 [&_.swiper-pagination-bullet]:!w-2 [&_.swiper-pagination-bullet]:!rounded-full [&_.swiper-pagination-bullet]:!bg-white/40 [&_.swiper-pagination-bullet]:!opacity-100 [&_.swiper-pagination-bullet]:transition-all [&_.swiper-pagination-bullet-active]:!w-7 [&_.swiper-pagination-bullet-active]:!bg-sky-400"
     >
       {slides.map((slide, index) => (
         <SwiperSlide key={slide.image} className="relative h-full w-full">
@@ -58,7 +58,7 @@ export function BannerSlider({ roleKey, slides }: BannerSliderProps) {
           />
 
           {/* Content */}
-          <div className="relative z-10 mx-auto flex h-full max-w-7xl items-center px-4 sm:px-6 lg:px-8">
+          <div className="relative z-10 mx-auto flex min-h-[540px] max-w-7xl items-center px-4 pt-10 pb-16 sm:h-full sm:min-h-0 sm:px-6 sm:py-0 lg:px-8">
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-[#005c8a]/35 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-sky-200 backdrop-blur-sm">
                 <Sparkles className="size-3.5 text-sky-300" aria-hidden="true" />

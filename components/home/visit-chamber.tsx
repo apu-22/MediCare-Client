@@ -1,16 +1,50 @@
+"use client"
+
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Building2, Clock, Mail, MapPin, Phone, Send } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
+import { getDoctor } from "@/lib/api/getAPI"
 import { cn } from "@/lib/utils"
 
-const DIRECTIONS_URL =
-  "https://www.google.com/maps/search/?api=1&query=Sylhet+MAG+Osmani+Medical+College+Hospital,+Sylhet"
-
-const EMBED_MAP_URL =
-  "https://www.google.com/maps?q=Sylhet+MAG+Osmani+Medical+College+Hospital,+Sylhet&output=embed"
+const DEFAULT_CHAMBER = {
+  chamberName: "MediCare Chamber",
+  chamberAddress: "Arambag, Road-107, Dhaka",
+  phone: "+880 1712821902",
+  hours: "Sat–Thu, 9:30 AM – 8:00 PM",
+  closedDays: ["Friday"],
+}
 
 export default function VisitChamber() {
+  const [chamber, setChamber] = useState(DEFAULT_CHAMBER)
+
+  useEffect(() => {
+    let active = true
+    getDoctor().then((doctor) => {
+      if (!active || !doctor) return
+      setChamber({
+        chamberName: doctor.chamberName || DEFAULT_CHAMBER.chamberName,
+        chamberAddress: doctor.chamberAddress || DEFAULT_CHAMBER.chamberAddress,
+        phone: doctor.phone || DEFAULT_CHAMBER.phone,
+        hours: doctor.hours || DEFAULT_CHAMBER.hours,
+        closedDays:
+          doctor.closedDays && doctor.closedDays.length > 0
+            ? doctor.closedDays
+            : DEFAULT_CHAMBER.closedDays,
+      })
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const encodedAddress = encodeURIComponent(chamber.chamberAddress)
+  const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodedAddress}`
+  const embedMapUrl = `https://www.google.com/maps?q=${encodedAddress}&output=embed`
+  const telHref = `tel:${chamber.phone.replace(/\s+/g, "")}`
+  const closedLabel = chamber.closedDays.join(", ")
+
   return (
     <section className="bg-[#f8fafc] py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -33,7 +67,7 @@ export default function VisitChamber() {
                 </span>
                 <div>
                   <h3 className="text-lg font-bold text-slate-900">
-                    MediCare Personal Chamber
+                    {chamber.chamberName}
                   </h3>
                   <p className="text-xs font-medium text-slate-500">
                     Private Outpatient Consultation Suite
@@ -50,8 +84,7 @@ export default function VisitChamber() {
                   <div>
                     <dt className="font-semibold text-slate-900">Address</dt>
                     <dd className="mt-0.5 text-slate-600">
-                      Opposite Sylhet MAG Osmani Medical College Hospital,
-                      Medical Road, Sylhet-3100
+                      {chamber.chamberAddress}
                     </dd>
                   </div>
                 </div>
@@ -67,10 +100,10 @@ export default function VisitChamber() {
                     </dt>
                     <dd className="mt-0.5">
                       <a
-                        href="tel:+8801711000000"
+                        href={telHref}
                         className="text-slate-600 transition-colors hover:text-[#005c8a]"
                       >
-                        +880 1711-000000
+                        {chamber.phone}
                       </a>
                     </dd>
                   </div>
@@ -106,8 +139,8 @@ export default function VisitChamber() {
                       Visiting &amp; Chamber Hours
                     </dt>
                     <dd className="mt-0.5 space-y-0.5 text-slate-600">
-                      <p>Sat &ndash; Thu: 4:00 PM &ndash; 9:30 PM</p>
-                      <p>Fri: Closed (Emergency Appointment Only)</p>
+                      <p>{chamber.hours}</p>
+                      <p>{closedLabel}: Closed (Emergency Appointment Only)</p>
                     </dd>
                   </div>
                 </div>
@@ -129,8 +162,8 @@ export default function VisitChamber() {
           {/* Right Column: Interactive Map & Directions Overlay */}
           <div className="relative min-h-[360px] overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 shadow-xs lg:col-span-7 lg:min-h-full">
             <iframe
-              src={EMBED_MAP_URL}
-              title="MediCare Personal Chamber location opposite Sylhet MAG Osmani Medical College Hospital"
+              src={embedMapUrl}
+              title={`${chamber.chamberName} location at ${chamber.chamberAddress}`}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               className="absolute inset-0 h-full w-full border-0"
@@ -143,16 +176,16 @@ export default function VisitChamber() {
                 </span>
                 <div>
                   <p className="text-sm font-bold text-slate-900">
-                    MediCare Personal Chamber
+                    {chamber.chamberName}
                   </p>
                   <p className="text-xs text-slate-500">
-                    Opposite Osmani Medical Hospital, Sylhet
+                    {chamber.chamberAddress}
                   </p>
                 </div>
               </div>
 
               <a
-                href={DIRECTIONS_URL}
+                href={directionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={cn(

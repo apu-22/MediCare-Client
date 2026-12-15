@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,7 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    useSidebar,
 } from "@/components/ui/sidebar"
 import { useSession } from "@/lib/auth-client"
 
@@ -129,8 +131,15 @@ export function DashboardSidebar() {
 
     const pathname = usePathname();
     const { data: session } = useSession();
+    const { isMobile, setOpenMobile } = useSidebar();
     const role = (session?.user?.role as 'patient' | 'doctor' | 'receptionist') || 'patient';
     const menuItems = menuItemByRoles[role] || menuItemByRoles.patient;
+
+    useEffect(() => {
+        if (isMobile) {
+            setOpenMobile(false);
+        }
+    }, [pathname, isMobile, setOpenMobile]);
 
     return (
         <Sidebar
@@ -157,7 +166,12 @@ export function DashboardSidebar() {
                                             "h-10 cursor-pointer rounded-lg px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#005c8a]",
                                             active && "bg-[#005c8a] font-semibold text-white hover:bg-[#004a70] hover:text-white"
                                         )}
-                                        render={<Link href={item.url} />}
+                                        render={
+                                            <Link
+                                                href={item.url}
+                                                onClick={() => isMobile && setOpenMobile(false)}
+                                            />
+                                        }
                                     >
                                         <item.icon />
                                         <span>{item.name}</span>
