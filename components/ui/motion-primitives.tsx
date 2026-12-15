@@ -33,7 +33,7 @@ export function ScrollReveal({
   children,
   className,
   delay = 0,
-  y = 18,
+  y = 28,
 }: {
   children: ReactNode
   className?: string
@@ -42,10 +42,37 @@ export function ScrollReveal({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.45, delay, ease: EASE_OUT_EXPO }}
+      initial={{ opacity: 0, y, scale: 0.985 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.55, delay, ease: EASE_OUT_EXPO }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+export function ScrollStagger({
+  children,
+  className,
+  stagger = 0.09,
+}: {
+  children: ReactNode
+  className?: string
+  stagger?: number
+}) {
+  return (
+    <motion.div
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.2 }}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: { staggerChildren: stagger },
+        },
+      }}
       className={className}
     >
       {children}
@@ -89,11 +116,11 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 12 },
+        hidden: { opacity: 0, y: 20 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.35, ease: EASE_OUT_EXPO },
+          transition: { duration: 0.45, ease: EASE_OUT_EXPO },
         },
       }}
       className={className}

@@ -8,6 +8,7 @@ import {
   Timer,
 } from "lucide-react"
 
+import { ScrollStagger, StaggerItem } from "@/components/ui/motion-primitives"
 import { cn } from "@/lib/utils"
 
 const ADVANTAGES = [
@@ -78,30 +79,31 @@ export default function WhyChoose() {
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <ScrollStagger className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {ADVANTAGES.map(({ title, description, icon: Icon, iconWrap }) => (
-            <article
-              key={title}
-              className="flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs transition-shadow hover:shadow-md"
-            >
-              <span
-                className={cn(
-                  "flex size-11 shrink-0 items-center justify-center rounded-xl",
-                  iconWrap
-                )}
+            <StaggerItem key={title}>
+              <article
+                className="flex h-full items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
               >
-                <Icon className="size-5" aria-hidden="true" />
-              </span>
+                <span
+                  className={cn(
+                    "flex size-11 shrink-0 items-center justify-center rounded-xl",
+                    iconWrap
+                  )}
+                >
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
 
-              <div>
-                <h3 className="text-base font-bold text-slate-900">{title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                  {description}
-                </p>
-              </div>
-            </article>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">{title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                    {description}
+                  </p>
+                </div>
+              </article>
+            </StaggerItem>
           ))}
-        </div>
+        </ScrollStagger>
       </div>
     </section>
   )

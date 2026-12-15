@@ -1,5 +1,6 @@
 import { CalendarClock, DoorOpen, TicketCheck } from "lucide-react"
 
+import { ScrollStagger, StaggerItem } from "@/components/ui/motion-primitives"
 import { cn } from "@/lib/utils"
 
 const STEPS = [
@@ -49,31 +50,32 @@ export default function HowItWorks() {
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <ScrollStagger className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
           {STEPS.map(({ number, title, description, icon: Icon, badgeClass, iconClass }) => (
-            <article
-              key={number}
-              className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs transition-shadow hover:shadow-md sm:p-7"
-            >
-              <div className="flex items-center justify-between">
-                <span
-                  className={cn(
-                    "inline-flex size-10 items-center justify-center rounded-xl text-sm font-bold",
-                    badgeClass
-                  )}
-                >
-                  {number}
-                </span>
-                <Icon className={cn("size-6", iconClass)} aria-hidden="true" />
-              </div>
+            <StaggerItem key={number}>
+              <article
+                className="h-full rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-md sm:p-7"
+              >
+                <div className="flex items-center justify-between">
+                  <span
+                    className={cn(
+                      "inline-flex size-10 items-center justify-center rounded-xl text-sm font-bold",
+                      badgeClass
+                    )}
+                  >
+                    {number}
+                  </span>
+                  <Icon className={cn("size-6", iconClass)} aria-hidden="true" />
+                </div>
 
-              <h3 className="mt-6 text-lg font-bold text-slate-900">{title}</h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-                {description}
-              </p>
-            </article>
+                <h3 className="mt-6 text-lg font-bold text-slate-900">{title}</h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                  {description}
+                </p>
+              </article>
+            </StaggerItem>
           ))}
-        </div>
+        </ScrollStagger>
       </div>
     </section>
   )
