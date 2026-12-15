@@ -2,18 +2,18 @@ import Image from "next/image"
 import Link from "next/link"
 import { Mail, MapPin, Phone, ShieldCheck } from "lucide-react"
 
-const CHAMBER_LINKS = [
-  { href: "/doctors", label: "Find Specialists" },
-  { href: "/branches", label: "Chamber Branches" },
-  { href: "/diagnostics", label: "Diagnostic Services" },
-  { href: "/book-appointment", label: "Book Appointment" },
+const CHAMBER_ITEMS = [
+  "Find Specialists",
+  "Chamber Branches",
+  "Diagnostic Services",
+  "Book Appointment",
 ]
 
-const PATIENT_LINKS = [
-  { href: "/login", label: "Patient Portal Login" },
-  { href: "/standards", label: "Clinical Standards" },
-  { href: "/contact", label: "Help Desk & Triage" },
-  { href: "/privacy", label: "Medical Privacy Terms" },
+const PATIENT_ITEMS = [
+  "Patient Portal Login",
+  "Clinical Standards",
+  "Help Desk & Triage",
+  "Medical Privacy Terms",
 ]
 
 export default function FooterPage() {
@@ -62,14 +62,9 @@ export default function FooterPage() {
               Chamber Care
             </h2>
             <ul className="mt-3.5 space-y-2.5">
-              {CHAMBER_LINKS.map(({ href, label }) => (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    className="text-sm text-slate-600 transition-colors hover:text-[#005c8a]"
-                  >
-                    {label}
-                  </Link>
+              {CHAMBER_ITEMS.map((label) => (
+                <li key={label} className="text-sm text-slate-600">
+                  {label}
                 </li>
               ))}
             </ul>
@@ -81,14 +76,9 @@ export default function FooterPage() {
               Patient Care
             </h2>
             <ul className="mt-3.5 space-y-2.5">
-              {PATIENT_LINKS.map(({ href, label }) => (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    className="text-sm text-slate-600 transition-colors hover:text-[#005c8a]"
-                  >
-                    {label}
-                  </Link>
+              {PATIENT_ITEMS.map((label) => (
+                <li key={label} className="text-sm text-slate-600">
+                  {label}
                 </li>
               ))}
             </ul>
@@ -150,12 +140,9 @@ export default function FooterPage() {
               />
               <span>Operational Status: Normal</span>
             </span>
-            <Link
-              href="/privacy"
-              className="font-medium text-slate-700 transition-colors hover:text-[#005c8a]"
-            >
+            <span className="font-medium text-slate-700">
               Privacy Policy &amp; Terms
-            </Link>
+            </span>
           </div>
         </div>
       </div>
